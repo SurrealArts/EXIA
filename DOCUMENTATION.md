@@ -40,6 +40,8 @@
    - 7.1 CLOG (`src/utils/clog.js`)
    - 7.2 Telemetry Queue (`src/utils/telemetryQueue.js`)
    - 7.3 Query Cache (`src/utils/queryCache.js`)
+   - 7.4 Reply Helpers (`src/utils/reply.js`)
+   - 7.5 Config Snapshot (`src/utils/configSnapshot.js`)
 8. [Communication Flow](#8-communication-flow)
 9. [Running the Application](#9-running-the-application)
 
@@ -60,9 +62,12 @@ EXIA/
 │   ├── index.js                      # Entry point: client init, command registration, auto-refresh
 │   ├── commands/
 │   │   ├── appeals.js                # /actions command builder (appeal, rejoin, ban, refresh)
+│   │   ├── routes.test.js            # Vitest guard: every command/subcommand has a handler
 │   │   ├── configuration.js          # /config command builder (modules, thresholds, regex, etc.)
 │   │   ├── debug.js                  # /debug command builder
-│   │   ├── language.js               # /language command builder
+│   │   ├── help.js                   # /help command builder
+│   │   ├── index.js                  # Slash command registry (single source of truth)
+│   │   ├── language.js               # /language command builder + handler
 │   │   ├── profiles.js               # /profiles command builder (list, create, apply, etc.)
 │   │   └── raid.js                   # /raid command builder (stage, status)
 │   ├── config/
@@ -75,9 +80,25 @@ EXIA/
 │   │   └── pressureEngine.test.js    # Vitest suite for pressure engine
 │   ├── events/
 │   │   ├── guildMemberAdd.js         # On-join user_profile audit + telemetry enqueue
-│   │   ├── interactionCreate.js      # All slash command routing + autocomplete + debug
+│   │   ├── interactionCreate.js      # Thin router: command dispatch map + autocomplete
 │   │   ├── messageCreate.js          # Full message pipeline: modules, multiplier, sanctions
 │   │   └── modalSubmit.js            # Regex create/edit modal handling
+│   ├── handlers/
+│   │   ├── actions.js                # /actions handler (appeal, rejoin, ban, refresh)
+│   │   ├── autocomplete.js           # Autocomplete for profiles + regex identifiers
+│   │   ├── config/
+│   │   │   ├── channels.js           # honeypot set / logchannel set
+│   │   │   ├── index.js              # /config dispatcher (group:subcommand → handler)
+│   │   │   ├── modules.js            # modules toggle / weight / critical
+│   │   │   ├── regex.js              # regex create / list / edit / delete
+│   │   │   ├── thresholds.js         # thresholds assign
+│   │   │   ├── view.js               # /config view embed builder
+│   │   │   └── whitelist.js          # mention-whitelist user / role / list
+│   │   ├── debug.js                  # /debug handler
+│   │   ├── help.js                   # /help handler
+│   │   ├── profiles.js               # /profiles handler (list, current, create, apply, export,
+│   │   │                             #   import, remove)
+│   │   └── raid.js                   # /raid handler (stage, status)
 │   ├── locales/
 │   │   ├── en.json                   # English locale strings
 │   │   └── ja.json                   # Japanese locale strings
@@ -98,8 +119,10 @@ EXIA/
 │   │   └── velocityBucket.test.js    # Vitest suite for velocity bucket
 │   └── utils/
 │       ├── clog.js                   # Timestamped colored console logging utility
+│       ├── configSnapshot.js         # snapshotConfig / restoreConfig for profile tables
 │       ├── queryCache.js             # TTL-based query cache with LRU eviction
 │       ├── queryCache.test.js        # Vitest suite for query cache
+│       ├── reply.js                  # replyEphemeral / replyUnknownSubcommand helpers
 │       ├── telemetryQueue.js         # Batched embed log queue + flusher
 │       └── telemetryQueue.test.js    # Vitest suite for telemetry queue
 ├── .dockerignore                     # Docker build exclusion patterns
@@ -445,7 +468,7 @@ Wraps any Discord API call in try/catch — returns null on failure (prevents cr
 
 ### 4.2 Interaction Create (`src/events/interactionCreate.js`)
 
-Routes all slash commands, autocomplete interactions, and the debug handler.
+Thin router. It logs the invocation, handles autocomplete, then dispatches chat-input commands to `src/handlers/`. Command bodies live in their own modules — `/config` subcommands are keyed by `<group>:<subcommand>` in `configRoutes`, and any unmatched command gets an ephemeral `reply.unknownCommand`.
 
 #### Routing Table
 
@@ -458,6 +481,7 @@ Routes all slash commands, autocomplete interactions, and the debug handler.
 | `/profiles *` | `handleProfilesCommand` |
 | `/raid *`     | `handleRaidCommand`     |
 | `/debug`      | `handleDebugCommand`    |
+| `/help`       | `handleHelpCommand`     |
 
 #### Autocomplete (`handleAutocomplete`)
 
@@ -466,7 +490,7 @@ Routes all slash commands, autocomplete interactions, and the debug handler.
 
 #### Config Command (`handleConfigCommand`)
 
-Full subcommand routing (see §6.1 for command builder):
+Dispatches through `configRoutes` in `src/handlers/config/index.js`; each subcommand has its own module (see §6.1 for the command builder):
 
 | Subcommand               | Description                                                                       |
 | ------------------------ | --------------------------------------------------------------------------------- |
@@ -971,7 +995,25 @@ TTL-based in-memory query cache for database reads. Reduces redundant SQLite que
 
 - **Max entries:** 10,000 (oldest evicted via `evictIfNeeded()`)
 - **TTL:** 5 minutes per entry
-- Used by: `messageCreate.js` (module weights, thresholds), `interactionCreate.js` (guild config), `guildMemberAdd.js` (module weight check)
+- Used by: `messageCreate.js` (module weights, thresholds), `handlers/` (guild config), `guildMemberAdd.js` (module weight check)
+
+### 7.4 Reply Helpers (`src/utils/reply.js`)
+
+Small wrappers shared by every command handler.
+
+| Export                                      | Description                                |
+| ------------------------------------------- | ------------------------------------------ |
+| `replyEphemeral(interaction, lang, key, v)` | Ephemeral reply with a localized message   |
+| `replyUnknownSubcommand(interaction, lang)` | Ephemeral `reply.unknownSubcommand` notice |
+
+### 7.5 Config Snapshot (`src/utils/configSnapshot.js`)
+
+Profile snapshot/restore used by `/profiles create`, `apply`, and `export`.
+
+| Export                          | Description                                                          |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `snapshotConfig(db, guildId)`   | Reads ModuleWeights, ThresholdActions and RegexRules into an object  |
+| `restoreConfig(db, guildId, d)` | Replaces those tables in one transaction, then invalidates the cache |
 
 ---
 
@@ -1033,13 +1075,15 @@ isAutocomplete?
 │   ├── profiles apply/remove → query ConfigProfiles → respond
 │   └── config regex edit/delete → query RegexRules → respond
 └── No → isChatInputCommand?
-    ├── Yes → switch(interaction.commandName)
-    │   ├── "config"    → handleConfigCommand(interaction, db)
+    ├── Yes → COMMANDS[interaction.commandName](interaction, db)
+    │   ├── "config"    → handleConfigCommand(interaction, db)  → configRoutes
     │   ├── "actions"   → handleActionsCommand(interaction, db)
     │   ├── "language"  → handleLanguageCommand(interaction, db)
     │   ├── "profiles"  → handleProfilesCommand(interaction, db)
     │   ├── "raid"      → handleRaidCommand(interaction, db)
-    │   └── "debug"     → handleDebugCommand(interaction, db)
+    │   ├── "debug"     → handleDebugCommand(interaction, db)
+    │   ├── "help"      → handleHelpCommand(interaction, db)
+    │   └── (no entry)   → replyEphemeral(reply.unknownCommand)
     └── No → ignore
 ```
 

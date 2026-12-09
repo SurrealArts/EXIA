@@ -40,6 +40,8 @@
    - 7.1 CLOG (`src/utils/clog.js`)
    - 7.2 テレメトリキュー (`src/utils/telemetryQueue.js`)
    - 7.3 クエリキャッシュ (`src/utils/queryCache.js`)
+   - 7.4 応答ヘルパー (`src/utils/reply.js`)
+   - 7.5 設定スナップショット (`src/utils/configSnapshot.js`)
 8. [通信フロー](#8-通信フロー)
 9. [アプリケーションの実行](#9-アプリケーションの実行)
 
@@ -60,8 +62,11 @@ EXIA/
 │   ├── index.js                      # エントリーポイント: クライアント初期化、コマンド登録、自動更新
 │   ├── commands/
 │   │   ├── appeals.js                # /actions コマンドビルダー (appeal, rejoin, ban, refresh)
+│   │   ├── routes.test.js            # Vitest
 │   │   ├── configuration.js          # /config コマンドビルダー (modules, thresholds, regex, など)
 │   │   ├── debug.js                  # /debug コマンドビルダー
+│   │   ├── help.js                   # /help コマンドビルダー
+│   │   ├── index.js                  # スラッシュコマンドレジストリ (単一の情報源)
 │   │   ├── language.js               # /language コマンドビルダー
 │   │   ├── profiles.js               # /profiles コマンドビルダー (list, create, apply, など)
 │   │   └── raid.js                   # /raid コマンドビルダー (stage, status)
@@ -75,9 +80,25 @@ EXIA/
 │   │   └── pressureEngine.test.js    # プレッシャーエンジンの Vitest スイート
 │   ├── events/
 │   │   ├── guildMemberAdd.js         # 参加時 user_profile 監査 + テレメトリエンキュー
-│   │   ├── interactionCreate.js      # すべてのスラッシュコマンドルーティング + オートコンプリート + デバッグ
+│   │   ├── interactionCreate.js      # 薄いルーター: コマンド振り分けマップ + オートコンプリート
 │   │   ├── messageCreate.js          # 完全なメッセージパイプライン: モジュール、乗数、制裁
 │   │   └── modalSubmit.js            # 正規表現作成/編集モーダル処理
+│   ├── handlers/
+│   │   ├── actions.js                # /actions ハンドラー (appeal、rejoin、ban、refresh)
+│   │   ├── autocomplete.js           # プロフィール + 正規表現識別子のオートコンプリート
+│   │   ├── config/
+│   │   │   ├── channels.js           # honeypot set / logchannel set
+│   │   │   ├── index.js              # /config ディスパッチャー (group:subcommand → ハンドラー)
+│   │   │   ├── modules.js            # modules toggle / weight / critical
+│   │   │   ├── regex.js              # regex create / list / edit / delete
+│   │   │   ├── thresholds.js         # thresholds assign
+│   │   │   ├── view.js               # /config view 埋め込みビルダー
+│   │   │   └── whitelist.js          # mention-whitelist user / role / list
+│   │   ├── debug.js                  # /debug ハンドラー
+│   │   ├── help.js                   # /help ハンドラー
+│   │   ├── profiles.js               # /profiles ハンドラー (list、current、create、apply、export、
+│   │   │                             #   import、remove)
+│   │   └── raid.js                   # /raid ハンドラー (stage、status)
 │   ├── locales/
 │   │   ├── en.json                   # 英語ロケール文字列
 │   │   └── ja.json                   # 日本語ロケール文字列
@@ -98,8 +119,10 @@ EXIA/
 │   │   └── velocityBucket.test.js    # ベロシティバケットの Vitest スイート
 │   └── utils/
 │       ├── clog.js                   # タイムスタンプ付きカラーコンソールログユーティリティ
+│       ├── configSnapshot.js         # プロフィールテーブルの snapshotConfig / restoreConfig
 │       ├── queryCache.js             # TTL ベースのクエリキャッシュ (LRU 削除)
 │       ├── queryCache.test.js        # クエリキャッシュの Vitest スイート
+│       ├── reply.js                  # replyEphemeral / replyUnknownSubcommand ハンドラー
 │       ├── telemetryQueue.js         # バッチ処理された埋め込みログキュー + フラッシャー
 │       └── telemetryQueue.test.js    # テレメトリキューの Vitest スイート
 ├── .dockerignore                     # Docker ビルド除外パターン
@@ -445,7 +468,7 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 
 ### 4.2 インタラクション作成 (`src/events/interactionCreate.js`)
 
-すべてのスラッシュコマンド、オートコンプリートインタラクション、デバッグハンドラーをルーティングする。
+薄いルーター。呼び出しをログに記録し、オートコンプリートを処理してから、チャット入力コマンドを `src/handlers/` に振り分ける。コマンド本体はそれぞれのモジュールにある — `/config` のサブコマンドは `configRoutes` で `<group>:<subcommand>` をキーに解決され、未登録のコマンドにはエフェメラルな `reply.unknownCommand` を返す。
 
 #### ルーティングテーブル
 
@@ -458,6 +481,7 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 | `/profiles *`      | `handleProfilesCommand` |
 | `/raid *`          | `handleRaidCommand`     |
 | `/debug`           | `handleDebugCommand`    |
+| `/help`            | `handleHelpCommand`     |
 
 #### オートコンプリート (`handleAutocomplete`)
 
@@ -971,7 +995,25 @@ TTL ベースのインメモリクエリキャッシュ。ホットパスでの�
 
 - **最大エントリ数:** 10,000（最も古いものから `evictIfNeeded()` で削除）
 - **TTL:** エントリごとに 5 分
-- 使用箇所: `messageCreate.js`（モジュール重み、しきい値）、`interactionCreate.js`（ギルド設定）、`guildMemberAdd.js`（モジュール重みチェック）
+- 使用箇所: `messageCreate.js`（モジュール重み、しきい値）、`handlers/`（ギルド設定）、`guildMemberAdd.js`（モジュール重みチェック）
+
+### 7.4 応答ヘルパー (`src/utils/reply.js`)
+
+すべてのコマンドハンドラーが共有する小さなラッパー。
+
+| エクスポート                                | 説明                                           |
+| ------------------------------------------- | ---------------------------------------------- |
+| `replyEphemeral(interaction, lang, key, v)` | ローカライズされたメッセージをエフェメラル応答 |
+| `replyUnknownSubcommand(interaction, lang)` | エフェメラルな `reply.unknownSubcommand` 通知  |
+
+### 7.5 設定スナップショット (`src/utils/configSnapshot.js`)
+
+`/profiles create`、`apply`、`export` で使用されるプロフィールのスナップショット/復元。
+
+| エクスポート                    | 説明                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `snapshotConfig(db, guildId)`   | ModuleWeights、ThresholdActions、RegexRules をオブジェクトに読み出す    |
+| `restoreConfig(db, guildId, d)` | これらのテーブルを 1 トランザクションで置き換え、キャッシュを無効化する |
 
 ---
 
@@ -1033,13 +1075,15 @@ isAutocomplete?
 │   ├── profiles apply/remove → ConfigProfiles をクエリ → 応答
 │   └── config regex edit/delete → RegexRules をクエリ → 応答
 └── いいえ → isChatInputCommand?
-    ├── はい → switch(interaction.commandName)
-    │   ├── "config"    → handleConfigCommand(interaction, db)
+    ├── はい → COMMANDS[interaction.commandName](interaction, db)
+    │   ├── "config"    → handleConfigCommand(interaction, db)  → configRoutes
     │   ├── "actions"   → handleActionsCommand(interaction, db)
     │   ├── "language"  → handleLanguageCommand(interaction, db)
     │   ├── "profiles"  → handleProfilesCommand(interaction, db)
     │   ├── "raid"      → handleRaidCommand(interaction, db)
-    │   └── "debug"     → handleDebugCommand(interaction, db)
+    │   ├── "debug"     → handleDebugCommand(interaction, db)
+    │   ├── "help"      → handleHelpCommand(interaction, db)
+    │   └── (該当なし)   → replyEphemeral(reply.unknownCommand)
     └── いいえ → 無視
 ```
 

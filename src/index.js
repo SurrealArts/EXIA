@@ -5,13 +5,7 @@ import { startDecayTimer } from "./core/pressureEngine.js";
 import { startRefillTimer } from "./modules/velocityBucket.js";
 import { startTelemetryFlusher } from "./utils/telemetryQueue.js";
 import { startRaidDetection, setClient } from "./modules/raidProtection.js";
-import { configCommand } from "./commands/configuration.js";
-import { actionsCommand } from "./commands/appeals.js";
-import { profilesCommand } from "./commands/profiles.js";
-import { raidCommand } from "./commands/raid.js";
-import { debugCommand } from "./commands/debug.js";
-import { helpCommand } from "./commands/help.js";
-import { languageCommand } from "./commands/language.js";
+import { commands } from "./commands/index.js";
 import handleMessageCreate from "./events/messageCreate.js";
 import handleInteractionCreate from "./events/interactionCreate.js";
 import handleModalSubmit from "./events/modalSubmit.js";
@@ -49,23 +43,14 @@ client.once(Events.ClientReady, async (readyClient) => {
   clog(console.log, `${LOG_TAG} Serving ${readyClient.guilds.cache.size} guild(s)`);
 
   try {
-    const commandsArray = [
-      configCommand,
-      actionsCommand,
-      profilesCommand,
-      raidCommand,
-      debugCommand,
-      helpCommand,
-      languageCommand,
-    ];
-    await readyClient.application.commands.set(commandsArray);
-    clog(console.log, `${LOG_TAG} ${commandsArray.length} slash commands registered globally`);
+    await readyClient.application.commands.set(commands);
+    clog(console.log, `${LOG_TAG} ${commands.length} slash commands registered globally`);
   } catch (err) {
     clog(console.error, `${LOG_TAG} Failed to register commands: ${err?.message || err}`);
   }
 
   readyClient.user.setPresence({
-    activities: [{ name: `Running Ver${version || "?"}`, type: ActivityType.Playing }],
+    activities: [{ name: `Running on v${version || "?"}`, type: ActivityType.Playing }],
     status: "online",
   });
 

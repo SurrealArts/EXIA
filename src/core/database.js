@@ -6,6 +6,18 @@ import { clog } from "../utils/clog.js";
 
 const LOG_TAG = "[src/core/database.js]";
 
+/** Canonical module identifiers, in display order. */
+export const MODULE_NAMES = ["user_profile", "velocity", "honeypot", "regex", "mention_guard"];
+
+/** Module weights applied when a guild receives the Standard profile. */
+const STANDARD_MODULES = [
+  { module_name: "user_profile", weight: 15, is_critical: 0, is_enabled: 1 },
+  { module_name: "velocity", weight: 10, is_critical: 0, is_enabled: 1 },
+  { module_name: "honeypot", weight: 0, is_critical: 1, is_enabled: 1 },
+  { module_name: "regex", weight: 10, is_critical: 0, is_enabled: 1 },
+  { module_name: "mention_guard", weight: 10, is_critical: 0, is_enabled: 1 },
+];
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "../../data");
 const dbPath = path.join(DATA_DIR, "exia.db");
@@ -231,13 +243,7 @@ export function ensureStandardProfile(guildId) {
     return;
   }
 
-  const modules = [
-    { module_name: "user_profile", weight: 15, is_critical: 0, is_enabled: 1 },
-    { module_name: "velocity", weight: 10, is_critical: 0, is_enabled: 1 },
-    { module_name: "honeypot", weight: 0, is_critical: 1, is_enabled: 1 },
-    { module_name: "regex", weight: 10, is_critical: 0, is_enabled: 1 },
-    { module_name: "mention_guard", weight: 10, is_critical: 0, is_enabled: 1 },
-  ];
+  const modules = STANDARD_MODULES;
 
   const thresholds = [
     {
