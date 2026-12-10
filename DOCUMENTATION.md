@@ -68,13 +68,15 @@ EXIA/
 │   │   ├── help.js                   # /help command builder
 │   │   ├── index.js                  # Slash command registry (single source of truth)
 │   │   ├── language.js               # /language command builder + handler
+│   │   ├── language.test.js          # Vitest suite for /language choices
 │   │   ├── profiles.js               # /profiles command builder (list, create, apply, etc.)
 │   │   └── raid.js                   # /raid command builder (stage, status)
 │   ├── config/
 │   │   └── config.js                 # dotenv-flow loader, env validation, exports
 │   ├── core/
 │   │   ├── database.js               # SQLite init, 9 tables, migrations, Standard profile
-│   │   ├── locale.js                 # i18n: t(), getGuildLanguage(), resolveInteractionLang()
+│   │   ├── locale.js                 # i18n: t(), localizations(), getAvailableLanguages(),
+│   │   │                             #   getGuildLanguage(), resolveInteractionLang()
 │   │   ├── locale.test.js            # Vitest suite for locale
 │   │   ├── pressureEngine.js         # In-memory pressure scores, decay, mutex, fast-track
 │   │   └── pressureEngine.test.js    # Vitest suite for pressure engine
@@ -102,7 +104,9 @@ EXIA/
 │   │   └── raid.js                   # /raid handler (stage, status)
 │   ├── locales/
 │   │   ├── en.json                   # English locale strings
-│   │   └── ja.json                   # Japanese locale strings
+│   │   ├── ja.json                   # Japanese locale strings
+│   │   ├── zh-tw.json                # Traditional Chinese (Taiwan) locale strings
+│   │   └── zh-cn.json                # Simplified Chinese (China) locale strings
 │   ├── modules/
 │   │   ├── honeypotTrap.js           # Fast-track punish (timeout/kick/ban) on restricted channel messages
 │   │   ├── honeypotTrap.test.js      # Vitest suite for honeypot
@@ -133,10 +137,14 @@ EXIA/
 ├── .prettierrc.json                  # Prettier config
 ├── CHANGELOG.ja.md                   # Japanese changelog
 ├── CHANGELOG.md                      # Version changelog
+├── CHANGELOG.zh-tw.md                # Traditional Chinese (Taiwan) changelog
+├── CHANGELOG.zh-cn.md                # Simplified Chinese (China) changelog
 ├── docker-compose.yml                # Single-service compose with named volume
 ├── Dockerfile                        # Multi-stage Docker build (build → final slim)
 ├── DOCUMENTATION.ja.md               # Japanese documentation
 ├── DOCUMENTATION.md                  # This file
+├── DOCUMENTATION.zh-tw.md            # Traditional Chinese (Taiwan) documentation
+├── DOCUMENTATION.zh-cn.md            # Simplified Chinese (China) documentation
 ├── entrypoint.sh                     # Container entrypoint: creates /app/data, runs CMD
 ├── eslint.config.js                  # ESLint flat config
 ├── LICENSE                           # MIT License
@@ -144,7 +152,9 @@ EXIA/
 ├── pnpm-lock.yaml                    # Lockfile
 ├── pnpm-workspace.yaml               # Pnpm settings: overrides, allowed build scripts
 ├── README.ja.md                      # Japanese user-facing guide
-└── README.md                         # User-facing intro and deployment guide
+├── README.md                         # User-facing intro and deployment guide
+├── README.zh-tw.md                   # Traditional Chinese (Taiwan) user-facing guide
+└── README.zh-cn.md                   # Simplified Chinese (China) user-facing guide
 ```
 
 ---
@@ -336,11 +346,13 @@ i18n system providing per-guild language support. Locale files are stored in `sr
 
 #### Key Exports
 
-| Export                     | Description                                                           |
-| -------------------------- | --------------------------------------------------------------------- |
-| `t(lang, key, vars?)`      | Translate a key for the given language, optionally interpolating vars |
-| `getGuildLanguage(db, id)` | Get the configured language for a guild (default `"en"`)              |
-| `resolveInteractionLang()` | Resolve language from interaction (guild setting or user locale)      |
+| Export                      | Description                                                           |
+| --------------------------- | --------------------------------------------------------------------- |
+| `t(lang, key, vars?)`       | Translate a key for the given language, optionally interpolating vars |
+| `getGuildLanguage(db, id)`  | Get the configured language for a guild (default `"en"`)              |
+| `resolveInteractionLang()`  | Resolve language from interaction (guild setting or user locale)      |
+| `localizations(key, vars?)` | Build the Discord `*_localizations` object from every locale file     |
+| `getAvailableLanguages()`   | List languages with a locale file, with names for /language           |
 
 #### Translation
 
@@ -355,7 +367,10 @@ t("ja", "telemetry.flag.refresh", {
 
 - Falls back to key if translation is missing
 - Interpolates `{{var}}` placeholders with supplied variables
-- Supported locales: `en` (English), `ja` (Japanese)
+- Supported locales: `en` (English), `ja` (Japanese), `zh-tw` (Traditional Chinese, Taiwan), `zh-cn` (Simplified Chinese, China)
+- Adding a locale only needs a new JSON file in `src/locales/`; command builders pick it up through `localizations()`
+- At startup the loader logs missing keys, keys that are not in en.json, empty values and unsupported file names
+- /language shows at most 25 locales (the Discord limit). English is always first and the rest are sorted by code; extra locale files are dropped from the end of that order with an error in the logs, so command registration still works
 
 ### 3.4 Configuration (`src/config/config.js`)
 
@@ -954,7 +969,7 @@ Slash command builder: `/language` (Administrator permission required).
 /language <language>
 ```
 
-Language choices: `en` (English), `ja` (日本語). Persists the guild's language preference to the database. All subsequent embeds and telemetry use the selected language.
+Language choices come from the locale files (currently `en`, `ja`, `zh-cn`, `zh-tw`; at most 25, English first). Persists the guild's language preference to the database. All subsequent embeds and telemetry use the selected language.
 
 ---
 

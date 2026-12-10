@@ -1,8 +1,8 @@
 ![version](https://img.shields.io/badge/version-1.4.1-blue)
 
-> **🌐 言語:** [English](README.md) · [日本語](README.ja.md)  
-> **📄 ドキュメント:** [English](DOCUMENTATION.md) · [日本語](DOCUMENTATION.ja.md)  
-> **📋 変更履歴:** [English](CHANGELOG.md) · [日本語](CHANGELOG.ja.md)
+> **🌐 言語:** [English](README.md) · [日本語](README.ja.md) · [繁體中文](README.zh-tw.md) · [简体中文](README.zh-cn.md)  
+> **📄 ドキュメント:** [English](DOCUMENTATION.md) · [日本語](DOCUMENTATION.ja.md) · [繁體中文](DOCUMENTATION.zh-tw.md) · [简体中文](DOCUMENTATION.zh-cn.md)  
+> **📋 変更履歴:** [English](CHANGELOG.md) · [日本語](CHANGELOG.ja.md) · [繁體中文](CHANGELOG.zh-tw.md) · [简体中文](CHANGELOG.zh-cn.md)
 
 # EXIA: Discord モデレーションボット
 

@@ -1,8 +1,8 @@
 ![version](https://img.shields.io/badge/version-1.4.1-blue)
 
-> **🌐 Language:** [English](README.md) · [日本語](README.ja.md)  
-> **📄 Documentation:** [English](DOCUMENTATION.md) · [日本語](DOCUMENTATION.ja.md)  
-> **📋 Changelog:** [English](CHANGELOG.md) · [日本語](CHANGELOG.ja.md)
+> **🌐 Language:** [English](README.md) · [日本語](README.ja.md) · [繁體中文](README.zh-tw.md) · [简体中文](README.zh-cn.md)  
+> **📄 Documentation:** [English](DOCUMENTATION.md) · [日本語](DOCUMENTATION.ja.md) · [繁體中文](DOCUMENTATION.zh-tw.md) · [简体中文](DOCUMENTATION.zh-cn.md)  
+> **📋 Changelog:** [English](CHANGELOG.md) · [日本語](CHANGELOG.ja.md) · [繁體中文](CHANGELOG.zh-tw.md) · [简体中文](CHANGELOG.zh-cn.md)
 
 # EXIA: Discord Moderation Bot
 

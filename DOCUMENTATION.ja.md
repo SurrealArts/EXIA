@@ -68,13 +68,15 @@ EXIA/
 │   │   ├── help.js                   # /help コマンドビルダー
 │   │   ├── index.js                  # スラッシュコマンドレジストリ (単一の情報源)
 │   │   ├── language.js               # /language コマンドビルダー
+│   │   ├── language.test.js          # /language の選択肢の Vitest スイート
 │   │   ├── profiles.js               # /profiles コマンドビルダー (list, create, apply, など)
 │   │   └── raid.js                   # /raid コマンドビルダー (stage, status)
 │   ├── config/
 │   │   └── config.js                 # dotenv-flow ローダー、環境変数バリデーション、エクスポート
 │   ├── core/
 │   │   ├── database.js               # SQLite 初期化、9 テーブル、マイグレーション、Standard プロフィール
-│   │   ├── locale.js                 # i18n: t()、getGuildLanguage()、resolveInteractionLang()
+│   │   ├── locale.js                 # i18n: t()、localizations()、getAvailableLanguages()、
+│   │   │                             #   getGuildLanguage()、resolveInteractionLang()
 │   │   ├── locale.test.js            # ロケールの Vitest スイート
 │   │   ├── pressureEngine.js         # インメモリプレッシャースコア、減衰、mutex、fast-track
 │   │   └── pressureEngine.test.js    # プレッシャーエンジンの Vitest スイート
@@ -102,7 +104,9 @@ EXIA/
 │   │   └── raid.js                   # /raid ハンドラー (stage、status)
 │   ├── locales/
 │   │   ├── en.json                   # 英語ロケール文字列
-│   │   └── ja.json                   # 日本語ロケール文字列
+│   │   ├── ja.json                   # 日本語ロケール文字列
+│   │   ├── zh-tw.json                # 繁体字中国語（台湾）ロケール文字列
+│   │   └── zh-cn.json                # 簡体字中国語（中国）ロケール文字列
 │   ├── modules/
 │   │   ├── honeypotTrap.js           # 制限チャンネルメッセージに対する fast-track 処罰（タイムアウト/キック/BAN）
 │   │   ├── honeypotTrap.test.js      # ハニーポットの Vitest スイート
@@ -133,10 +137,14 @@ EXIA/
 ├── .prettierrc.json                  # Prettier 設定
 ├── CHANGELOG.ja.md                   # 日本語変更履歴
 ├── CHANGELOG.md                      # バージョン変更履歴
+├── CHANGELOG.zh-tw.md                # 繁体字中国語（台湾）の変更履歴
+├── CHANGELOG.zh-cn.md                # 簡体字中国語（中国）の変更履歴
 ├── docker-compose.yml                # 名前付きボリュームを使用したシングルサービス構成
 ├── Dockerfile                        # マルチステージ Docker ビルド (build → final slim)
 ├── DOCUMENTATION.ja.md               # 日本語ドキュメント
 ├── DOCUMENTATION.md                  # このファイル
+├── DOCUMENTATION.zh-tw.md            # 繁体字中国語（台湾）のドキュメント
+├── DOCUMENTATION.zh-cn.md            # 簡体字中国語（中国）のドキュメント
 ├── entrypoint.sh                     # コンテナエントリーポイント: /app/data を作成、CMD を実行
 ├── eslint.config.js                  # ESLint フラット設定
 ├── LICENSE                           # MIT ライセンス
@@ -144,7 +152,9 @@ EXIA/
 ├── pnpm-lock.yaml                    # ロックファイル
 ├── pnpm-workspace.yaml               # Pnpm 設定: オーバーライド、許可されたビルドスクリプト
 ├── README.ja.md                      # 日本語ユーザーガイド
-└── README.md                         # ユーザー向け導入およびデプロイガイド
+├── README.md                         # ユーザー向け導入およびデプロイガイド
+├── README.zh-tw.md                   # 繁体字中国語（台湾）のユーザーガイド
+└── README.zh-cn.md                   # 簡体字中国語（中国）のユーザーガイド
 ```
 
 ---
@@ -336,11 +346,13 @@ const processingMutex = new Set();
 
 #### 主要エクスポート
 
-| エクスポート               | 説明                                                                 |
-| -------------------------- | -------------------------------------------------------------------- |
-| `t(lang, key, vars?)`      | 指定された言語のキーを翻訳、オプションで変数を補間                   |
-| `getGuildLanguage(db, id)` | サーバーに設定された言語を取得（デフォルト `"en"`）                  |
-| `resolveInteractionLang()` | インタラクションから言語を解決（サーバー設定またはユーザーロケール） |
+| エクスポート                | 説明                                                                 |
+| --------------------------- | -------------------------------------------------------------------- |
+| `t(lang, key, vars?)`       | 指定された言語のキーを翻訳、オプションで変数を補間                   |
+| `getGuildLanguage(db, id)`  | サーバーに設定された言語を取得（デフォルト `"en"`）                  |
+| `resolveInteractionLang()`  | インタラクションから言語を解決（サーバー設定またはユーザーロケール） |
+| `localizations(key, vars?)` | すべてのロケールファイルから Discord の `*_localizations` を生成     |
+| `getAvailableLanguages()`   | ロケールファイルがある言語を一覧表示（/language 用の名前付き）       |
 
 #### 翻訳例
 
@@ -355,7 +367,10 @@ t("ja", "telemetry.flag.refresh", {
 
 - 翻訳がない場合はキーにフォールバック
 - `{{var}}` プレースホルダーを指定された変数で補間
-- 対応ロケール: `en`（英語）、`ja`（日本語）
+- 対応ロケール: `en`（英語）、`ja`（日本語）、`zh-tw`（繁体字中国語・台湾）、`zh-cn`（簡体字中国語・中国）
+- ロケールの追加は `src/locales/` に JSON ファイルを置くだけで、コマンドビルダーは `localizations()` 経由で自動的に読み込みます
+- 起動時に、不足キー、en.json にないキー、空の値、非対応のファイル名をログに出力します
+- /language の選択肢は最大 25 言語 (Discord の上限)。英語は常に先頭で、残りはコード順に並びます。超過したロケールファイルはその順序の末尾からエラーとともにログに出力され、破棄されます。コマンド登録は引き続き動作します
 
 ### 3.4 設定 (`src/config/config.js`)
 
@@ -950,7 +965,7 @@ const mentionState = new Map();
 /language <language>
 ```
 
-言語選択肢: `en` (英語)、`ja` (日本語)。サーバーの言語設定をデータベースに保存します。以降のすべての埋め込みとテレメトリは選択された言語を使用します。
+言語選択肢はロケールファイルから生成されます (現在は `en`、`ja`、`zh-cn`、`zh-tw`、最大 25 で英語が先頭)。サーバーの言語設定をデータベースに保存します。以降のすべての埋め込みとテレメトリは選択された言語を使用します。
 
 ---
 

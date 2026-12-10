@@ -1,31 +1,31 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from "discord.js";
-import { t } from "../core/locale.js";
+import { t, localizations } from "../core/locale.js";
 
 export const configCommand = new SlashCommandBuilder()
   .setName("config")
   .setDescription(t("en", "command.config.description"))
-  .setDescriptionLocalizations({ ja: t("ja", "command.config.description") })
+  .setDescriptionLocalizations(localizations("command.config.description"))
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 
   .addSubcommandGroup((group) =>
     group
       .setName("modules")
       .setDescription(t("en", "command.config.modules.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.modules.description") })
+      .setDescriptionLocalizations(localizations("command.config.modules.description"))
       .addSubcommand((sub) =>
         sub
           .setName("toggle")
           .setDescription(t("en", "command.config.modules.toggle.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.modules.toggle.description") })
+          .setDescriptionLocalizations(localizations("command.config.modules.toggle.description"))
           .addStringOption((opt) =>
             opt
               .setName("target_module")
               .setDescription(
                 t("en", "command.config.modules.toggle.options.target_module.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.toggle.options.target_module.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.toggle.options.target_module.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
@@ -34,12 +34,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.user_profile",
                   ),
                   value: "user_profile",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.user_profile",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.user_profile",
+                  ),
                 },
                 {
                   name: t(
@@ -47,12 +44,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.velocity",
                   ),
                   value: "velocity",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.velocity",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.velocity",
+                  ),
                 },
                 {
                   name: t(
@@ -60,12 +54,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.honeypot",
                   ),
                   value: "honeypot",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.honeypot",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.honeypot",
+                  ),
                 },
                 {
                   name: t(
@@ -73,12 +64,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.regex",
                   ),
                   value: "regex",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.regex",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.regex",
+                  ),
                 },
                 {
                   name: t(
@@ -86,12 +74,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.mention_guard",
                   ),
                   value: "mention_guard",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.mention_guard",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.mention_guard",
+                  ),
                 },
               ),
           )
@@ -101,9 +86,9 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.modules.toggle.options.active_state.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.toggle.options.active_state.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.toggle.options.active_state.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -111,16 +96,16 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("weight")
           .setDescription(t("en", "command.config.modules.weight.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.modules.weight.description") })
+          .setDescriptionLocalizations(localizations("command.config.modules.weight.description"))
           .addStringOption((opt) =>
             opt
               .setName("target_module")
               .setDescription(
                 t("en", "command.config.modules.weight.options.target_module.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.weight.options.target_module.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.weight.options.target_module.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
@@ -129,12 +114,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.user_profile",
                   ),
                   value: "user_profile",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.user_profile",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.user_profile",
+                  ),
                 },
                 {
                   name: t(
@@ -142,12 +124,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.velocity",
                   ),
                   value: "velocity",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.velocity",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.velocity",
+                  ),
                 },
                 {
                   name: t(
@@ -155,12 +134,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.honeypot",
                   ),
                   value: "honeypot",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.honeypot",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.honeypot",
+                  ),
                 },
                 {
                   name: t(
@@ -168,12 +144,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.regex",
                   ),
                   value: "regex",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.regex",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.regex",
+                  ),
                 },
                 {
                   name: t(
@@ -181,12 +154,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.mention_guard",
                   ),
                   value: "mention_guard",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.mention_guard",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.mention_guard",
+                  ),
                 },
               ),
           )
@@ -194,9 +164,9 @@ export const configCommand = new SlashCommandBuilder()
             opt
               .setName("value")
               .setDescription(t("en", "command.config.modules.weight.options.value.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.weight.options.value.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.weight.options.value.description"),
+              )
               .setRequired(true)
               .setMinValue(0)
               .setMaxValue(9999),
@@ -206,18 +176,16 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("critical")
           .setDescription(t("en", "command.config.modules.critical.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.modules.critical.description"),
-          })
+          .setDescriptionLocalizations(localizations("command.config.modules.critical.description"))
           .addStringOption((opt) =>
             opt
               .setName("target_module")
               .setDescription(
                 t("en", "command.config.modules.critical.options.target_module.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.critical.options.target_module.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.critical.options.target_module.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
@@ -226,12 +194,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.user_profile",
                   ),
                   value: "user_profile",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.user_profile",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.user_profile",
+                  ),
                 },
                 {
                   name: t(
@@ -239,12 +204,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.velocity",
                   ),
                   value: "velocity",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.velocity",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.velocity",
+                  ),
                 },
                 {
                   name: t(
@@ -252,12 +214,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.honeypot",
                   ),
                   value: "honeypot",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.honeypot",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.honeypot",
+                  ),
                 },
                 {
                   name: t(
@@ -265,12 +224,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.regex",
                   ),
                   value: "regex",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.regex",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.regex",
+                  ),
                 },
                 {
                   name: t(
@@ -278,12 +234,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.modules.toggle.options.target_module.choices.mention_guard",
                   ),
                   value: "mention_guard",
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.modules.toggle.options.target_module.choices.mention_guard",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.modules.toggle.options.target_module.choices.mention_guard",
+                  ),
                 },
               ),
           )
@@ -293,9 +246,9 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.modules.critical.options.is_critical.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.modules.critical.options.is_critical.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.modules.critical.options.is_critical.description"),
+              )
               .setRequired(true),
           ),
       ),
@@ -305,23 +258,23 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("thresholds")
       .setDescription(t("en", "command.config.thresholds.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.thresholds.description") })
+      .setDescriptionLocalizations(localizations("command.config.thresholds.description"))
       .addSubcommand((sub) =>
         sub
           .setName("assign")
           .setDescription(t("en", "command.config.thresholds.assign.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.thresholds.assign.description"),
-          })
+          .setDescriptionLocalizations(
+            localizations("command.config.thresholds.assign.description"),
+          )
           .addIntegerOption((opt) =>
             opt
               .setName("action_tier")
               .setDescription(
                 t("en", "command.config.thresholds.assign.options.action_tier.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.thresholds.assign.options.action_tier.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.thresholds.assign.options.action_tier.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
@@ -330,12 +283,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.thresholds.assign.options.action_tier.choices.tier1",
                   ),
                   value: 1,
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.thresholds.assign.options.action_tier.choices.tier1",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.thresholds.assign.options.action_tier.choices.tier1",
+                  ),
                 },
                 {
                   name: t(
@@ -343,12 +293,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.thresholds.assign.options.action_tier.choices.tier2",
                   ),
                   value: 2,
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.thresholds.assign.options.action_tier.choices.tier2",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.thresholds.assign.options.action_tier.choices.tier2",
+                  ),
                 },
                 {
                   name: t(
@@ -356,12 +303,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.thresholds.assign.options.action_tier.choices.tier3",
                   ),
                   value: 3,
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.thresholds.assign.options.action_tier.choices.tier3",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.thresholds.assign.options.action_tier.choices.tier3",
+                  ),
                 },
                 {
                   name: t(
@@ -369,12 +313,9 @@ export const configCommand = new SlashCommandBuilder()
                     "command.config.thresholds.assign.options.action_tier.choices.tier4",
                   ),
                   value: 4,
-                  name_localizations: {
-                    ja: t(
-                      "ja",
-                      "command.config.thresholds.assign.options.action_tier.choices.tier4",
-                    ),
-                  },
+                  name_localizations: localizations(
+                    "command.config.thresholds.assign.options.action_tier.choices.tier4",
+                  ),
                 },
               ),
           )
@@ -384,9 +325,11 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.thresholds.assign.options.pressure_limit.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.thresholds.assign.options.pressure_limit.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations(
+                  "command.config.thresholds.assign.options.pressure_limit.description",
+                ),
+              )
               .setRequired(true)
               .setMinValue(1)
               .setMaxValue(9999),
@@ -397,9 +340,9 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.thresholds.assign.options.delete_after.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.thresholds.assign.options.delete_after.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.thresholds.assign.options.delete_after.description"),
+              )
               .setRequired(false)
               .setMinValue(0)
               .setMaxValue(3600),
@@ -411,31 +354,31 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("regex")
       .setDescription(t("en", "command.config.regex.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.regex.description") })
+      .setDescriptionLocalizations(localizations("command.config.regex.description"))
       .addSubcommand((sub) =>
         sub
           .setName("create")
           .setDescription(t("en", "command.config.regex.create.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.regex.create.description") }),
+          .setDescriptionLocalizations(localizations("command.config.regex.create.description")),
       )
       .addSubcommand((sub) =>
         sub
           .setName("list")
           .setDescription(t("en", "command.config.regex.list.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.regex.list.description") }),
+          .setDescriptionLocalizations(localizations("command.config.regex.list.description")),
       )
       .addSubcommand((sub) =>
         sub
           .setName("edit")
           .setDescription(t("en", "command.config.regex.edit.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.regex.edit.description") })
+          .setDescriptionLocalizations(localizations("command.config.regex.edit.description"))
           .addStringOption((opt) =>
             opt
               .setName("identifier")
               .setDescription(t("en", "command.config.regex.edit.options.identifier.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.regex.edit.options.identifier.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.regex.edit.options.identifier.description"),
+              )
               .setRequired(true)
               .setAutocomplete(true),
           ),
@@ -444,14 +387,14 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("delete")
           .setDescription(t("en", "command.config.regex.delete.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.regex.delete.description") })
+          .setDescriptionLocalizations(localizations("command.config.regex.delete.description"))
           .addStringOption((opt) =>
             opt
               .setName("identifier")
               .setDescription(t("en", "command.config.regex.delete.options.identifier.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.regex.delete.options.identifier.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.regex.delete.options.identifier.description"),
+              )
               .setRequired(true)
               .setAutocomplete(true),
           ),
@@ -462,21 +405,21 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("honeypot")
       .setDescription(t("en", "command.config.honeypot.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.honeypot.description") })
+      .setDescriptionLocalizations(localizations("command.config.honeypot.description"))
       .addSubcommand((sub) =>
         sub
           .setName("set")
           .setDescription(t("en", "command.config.honeypot.set.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.honeypot.set.description") })
+          .setDescriptionLocalizations(localizations("command.config.honeypot.set.description"))
           .addChannelOption((opt) =>
             opt
               .setName("target_channel")
               .setDescription(
                 t("en", "command.config.honeypot.set.options.target_channel.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.honeypot.set.options.target_channel.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.honeypot.set.options.target_channel.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -484,38 +427,36 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("action")
           .setDescription(t("en", "command.config.honeypot.action.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.honeypot.action.description"),
-          })
+          .setDescriptionLocalizations(localizations("command.config.honeypot.action.description"))
           .addStringOption((opt) =>
             opt
               .setName("action")
               .setDescription(t("en", "command.config.honeypot.action.options.action.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.honeypot.action.options.action.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.honeypot.action.options.action.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
                   name: t("en", "command.config.honeypot.action.options.action.choices.timeout"),
                   value: "timeout",
-                  name_localizations: {
-                    ja: t("ja", "command.config.honeypot.action.options.action.choices.timeout"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.honeypot.action.options.action.choices.timeout",
+                  ),
                 },
                 {
                   name: t("en", "command.config.honeypot.action.options.action.choices.kick"),
                   value: "kick",
-                  name_localizations: {
-                    ja: t("ja", "command.config.honeypot.action.options.action.choices.kick"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.honeypot.action.options.action.choices.kick",
+                  ),
                 },
                 {
                   name: t("en", "command.config.honeypot.action.options.action.choices.ban"),
                   value: "ban",
-                  name_localizations: {
-                    ja: t("ja", "command.config.honeypot.action.options.action.choices.ban"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.honeypot.action.options.action.choices.ban",
+                  ),
                 },
               ),
           ),
@@ -524,18 +465,18 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("duration")
           .setDescription(t("en", "command.config.honeypot.duration.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.honeypot.duration.description"),
-          })
+          .setDescriptionLocalizations(
+            localizations("command.config.honeypot.duration.description"),
+          )
           .addIntegerOption((opt) =>
             opt
               .setName("minutes")
               .setDescription(
                 t("en", "command.config.honeypot.duration.options.minutes.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.honeypot.duration.options.minutes.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.honeypot.duration.options.minutes.description"),
+              )
               .setRequired(true)
               .setMinValue(1)
               .setMaxValue(40320),
@@ -547,21 +488,19 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("branding")
       .setDescription(t("en", "command.config.branding.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.branding.description") })
+      .setDescriptionLocalizations(localizations("command.config.branding.description"))
       .addSubcommand((sub) =>
         sub
           .setName("avatar")
           .setDescription(t("en", "command.config.branding.avatar.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.branding.avatar.description"),
-          })
+          .setDescriptionLocalizations(localizations("command.config.branding.avatar.description"))
           .addAttachmentOption((opt) =>
             opt
               .setName("file")
               .setDescription(t("en", "command.config.branding.avatar.options.file.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.branding.avatar.options.file.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.branding.avatar.options.file.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -569,16 +508,14 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("banner")
           .setDescription(t("en", "command.config.branding.banner.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.branding.banner.description"),
-          })
+          .setDescriptionLocalizations(localizations("command.config.branding.banner.description"))
           .addAttachmentOption((opt) =>
             opt
               .setName("file")
               .setDescription(t("en", "command.config.branding.banner.options.file.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.branding.banner.options.file.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.branding.banner.options.file.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -586,38 +523,36 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("reset")
           .setDescription(t("en", "command.config.branding.reset.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.branding.reset.description"),
-          })
+          .setDescriptionLocalizations(localizations("command.config.branding.reset.description"))
           .addStringOption((opt) =>
             opt
               .setName("target")
               .setDescription(t("en", "command.config.branding.reset.options.target.description"))
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.branding.reset.options.target.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.branding.reset.options.target.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
                   name: t("en", "command.config.branding.reset.options.target.choices.avatar"),
                   value: "avatar",
-                  name_localizations: {
-                    ja: t("ja", "command.config.branding.reset.options.target.choices.avatar"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.branding.reset.options.target.choices.avatar",
+                  ),
                 },
                 {
                   name: t("en", "command.config.branding.reset.options.target.choices.banner"),
                   value: "banner",
-                  name_localizations: {
-                    ja: t("ja", "command.config.branding.reset.options.target.choices.banner"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.branding.reset.options.target.choices.banner",
+                  ),
                 },
                 {
                   name: t("en", "command.config.branding.reset.options.target.choices.both"),
                   value: "both",
-                  name_localizations: {
-                    ja: t("ja", "command.config.branding.reset.options.target.choices.both"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.branding.reset.options.target.choices.both",
+                  ),
                 },
               ),
           ),
@@ -628,21 +563,21 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("logchannel")
       .setDescription(t("en", "command.config.logchannel.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.logchannel.description") })
+      .setDescriptionLocalizations(localizations("command.config.logchannel.description"))
       .addSubcommand((sub) =>
         sub
           .setName("set")
           .setDescription(t("en", "command.config.logchannel.set.description"))
-          .setDescriptionLocalizations({ ja: t("ja", "command.config.logchannel.set.description") })
+          .setDescriptionLocalizations(localizations("command.config.logchannel.set.description"))
           .addChannelOption((opt) =>
             opt
               .setName("target_channel")
               .setDescription(
                 t("en", "command.config.logchannel.set.options.target_channel.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.logchannel.set.options.target_channel.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.logchannel.set.options.target_channel.description"),
+              )
               .setRequired(true),
           ),
       ),
@@ -652,40 +587,38 @@ export const configCommand = new SlashCommandBuilder()
     group
       .setName("mention-whitelist")
       .setDescription(t("en", "command.config.mention-whitelist.description"))
-      .setDescriptionLocalizations({
-        ja: t("ja", "command.config.mention-whitelist.description"),
-      })
+      .setDescriptionLocalizations(localizations("command.config.mention-whitelist.description"))
       .addSubcommand((sub) =>
         sub
           .setName("user")
           .setDescription(t("en", "command.config.mention-whitelist.user.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.mention-whitelist.user.description"),
-          })
+          .setDescriptionLocalizations(
+            localizations("command.config.mention-whitelist.user.description"),
+          )
           .addStringOption((opt) =>
             opt
               .setName("action")
               .setDescription(
                 t("en", "command.config.mention-whitelist.options.action.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.mention-whitelist.options.action.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.mention-whitelist.options.action.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
                   name: t("en", "command.config.mention-whitelist.options.action.choices.add"),
                   value: "add",
-                  name_localizations: {
-                    ja: t("ja", "command.config.mention-whitelist.options.action.choices.add"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.mention-whitelist.options.action.choices.add",
+                  ),
                 },
                 {
                   name: t("en", "command.config.mention-whitelist.options.action.choices.remove"),
                   value: "remove",
-                  name_localizations: {
-                    ja: t("ja", "command.config.mention-whitelist.options.action.choices.remove"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.mention-whitelist.options.action.choices.remove",
+                  ),
                 },
               ),
           )
@@ -695,9 +628,9 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.mention-whitelist.user.options.user.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.mention-whitelist.user.options.user.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.mention-whitelist.user.options.user.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -705,33 +638,33 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("role")
           .setDescription(t("en", "command.config.mention-whitelist.role.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.mention-whitelist.role.description"),
-          })
+          .setDescriptionLocalizations(
+            localizations("command.config.mention-whitelist.role.description"),
+          )
           .addStringOption((opt) =>
             opt
               .setName("action")
               .setDescription(
                 t("en", "command.config.mention-whitelist.options.action.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.mention-whitelist.options.action.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.mention-whitelist.options.action.description"),
+              )
               .setRequired(true)
               .addChoices(
                 {
                   name: t("en", "command.config.mention-whitelist.options.action.choices.add"),
                   value: "add",
-                  name_localizations: {
-                    ja: t("ja", "command.config.mention-whitelist.options.action.choices.add"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.mention-whitelist.options.action.choices.add",
+                  ),
                 },
                 {
                   name: t("en", "command.config.mention-whitelist.options.action.choices.remove"),
                   value: "remove",
-                  name_localizations: {
-                    ja: t("ja", "command.config.mention-whitelist.options.action.choices.remove"),
-                  },
+                  name_localizations: localizations(
+                    "command.config.mention-whitelist.options.action.choices.remove",
+                  ),
                 },
               ),
           )
@@ -741,9 +674,9 @@ export const configCommand = new SlashCommandBuilder()
               .setDescription(
                 t("en", "command.config.mention-whitelist.role.options.role.description"),
               )
-              .setDescriptionLocalizations({
-                ja: t("ja", "command.config.mention-whitelist.role.options.role.description"),
-              })
+              .setDescriptionLocalizations(
+                localizations("command.config.mention-whitelist.role.options.role.description"),
+              )
               .setRequired(true),
           ),
       )
@@ -751,9 +684,9 @@ export const configCommand = new SlashCommandBuilder()
         sub
           .setName("list")
           .setDescription(t("en", "command.config.mention-whitelist.list.description"))
-          .setDescriptionLocalizations({
-            ja: t("ja", "command.config.mention-whitelist.list.description"),
-          }),
+          .setDescriptionLocalizations(
+            localizations("command.config.mention-whitelist.list.description"),
+          ),
       ),
   )
 
@@ -761,5 +694,5 @@ export const configCommand = new SlashCommandBuilder()
     sub
       .setName("view")
       .setDescription(t("en", "command.config.view.description"))
-      .setDescriptionLocalizations({ ja: t("ja", "command.config.view.description") }),
+      .setDescriptionLocalizations(localizations("command.config.view.description")),
   );

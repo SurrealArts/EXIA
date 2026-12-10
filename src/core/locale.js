@@ -13,20 +13,56 @@ const locales = new Map();
 
 let loaded = false;
 
-export function loadLocales() {
+// Locale codes accepted by the Discord API. Locale files use lowercase names
+// (for example zh-tw.json), so the helpers below match them ignoring case.
+const DISCORD_LOCALES = [
+  "bg",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "en-GB",
+  "en-US",
+  "es-ES",
+  "fi",
+  "fr",
+  "hi",
+  "hr",
+  "hu",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "lt",
+  "nl",
+  "no",
+  "pl",
+  "pt-BR",
+  "ro",
+  "ru",
+  "sv-SE",
+  "th",
+  "tr",
+  "uk",
+  "vi",
+  "zh-CN",
+  "zh-TW",
+];
+
+export function loadLocales(dir = LOCALES_DIR) {
   locales.clear();
 
-  const files = readdirSync(LOCALES_DIR).filter((f) => f.endsWith(".json"));
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
 
   if (files.length === 0) {
-    clog(console.warn, `${LOG_TAG} No locale files found in ${LOCALES_DIR}`);
+    clog(console.warn, `${LOG_TAG} No locale files found in ${dir}`);
     loaded = true;
     return;
   }
 
   for (const file of files) {
     const lang = file.replace(".json", "");
-    const filePath = join(LOCALES_DIR, file);
+    const filePath = join(dir, file);
 
     let data;
     try {
@@ -35,6 +71,18 @@ export function loadLocales() {
     } catch (err) {
       clog(console.error, `${LOG_TAG} Failed to load ${file}: ${err.message}`);
       continue;
+    }
+
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      clog(console.error, `${LOG_TAG} ${file}: the root must be a JSON object — file skipped`);
+      continue;
+    }
+
+    if (lang !== "en" && !toDiscordLocale(lang)) {
+      clog(
+        console.warn,
+        `${LOG_TAG} ${file}: "${lang}" is not a Discord locale code — slash commands will not use this locale`,
+      );
     }
 
     const map = new Map(Object.entries(data));
@@ -60,6 +108,15 @@ export function loadLocales() {
       }
     }
 
+    for (const key of map.keys()) {
+      if (!enMap.has(key)) {
+        clog(
+          console.warn,
+          `${LOG_TAG} ${lang}.json: key "${key}" is not in en.json — remove it or add it to en.json`,
+        );
+      }
+    }
+
     for (const key of enMap.keys()) {
       if (!map.has(key)) {
         clog(
@@ -73,10 +130,10 @@ export function loadLocales() {
   loaded = true;
 }
 
-export function reloadLocales() {
+export function reloadLocales(dir = LOCALES_DIR) {
   clog(console.log, `${LOG_TAG} Reloading all locale files...`);
   const prevCount = locales.size;
-  loadLocales();
+  loadLocales(dir);
   clog(
     console.log,
     `${LOG_TAG} Reload complete — ${locales.size} locales loaded (was ${prevCount})`,
@@ -127,15 +184,152 @@ export function getGuildLanguage(db, guildId) {
       "SELECT language FROM GuildConfiguration WHERE guild_id = ?",
       guildId,
     );
-    return row?.language || "en";
+    const lang = row?.language || "en";
+    if (lang !== "en" && !localeExists(lang)) {
+      clog(
+        console.warn,
+        `${LOG_TAG} Guild ${guildId} language "${lang}" has no locale file — using en`,
+      );
+      return "en";
+    }
+    return lang;
   } catch {
     return "en";
   }
 }
 
 export function resolveInteractionLang(interaction, db, guildId) {
-  const map = { ja: "ja", "ja-JP": "ja" };
-  return map[interaction.locale] || getGuildLanguage(db, guildId);
+  const lang = toFileLang(interaction?.locale);
+  if (lang && lang !== "en") {
+    return lang;
+  }
+  return getGuildLanguage(db, guildId);
+}
+
+/**
+ * Build the `*_localizations` object for a slash command, option or choice.
+ * Every locale file that maps to a Discord locale code is included, so adding
+ * a locale only needs a new JSON file in src/locales.
+ * @param {string} key
+ * @param {Record<string, string|number>} [vars]
+ * @returns {Record<string, string>}
+ */
+export function localizations(key, vars = {}) {
+  if (!loaded) {
+    loadLocales();
+  }
+
+  const result = {};
+  for (const lang of locales.keys()) {
+    const code = toDiscordLocale(lang);
+    if (!code || lang === "en") {
+      continue;
+    }
+    result[code] = t(lang, key, vars);
+  }
+  return result;
+}
+
+/**
+ * List the languages that have a locale file, with the names shown in
+ * /language. The order is readdir order; /language sorts the choices. English
+ * names come first; the native name is used in replies.
+ * @returns {{value: string, name: string, nativeName: string, nameLocalizations: Record<string, string>}[]}
+ */
+export function getAvailableLanguages() {
+  if (!loaded) {
+    loadLocales();
+  }
+
+  return [...locales.keys()].map((lang) => {
+    const code = toDiscordLocale(lang) || lang;
+    const nameLocalizations = {};
+
+    for (const viewer of locales.keys()) {
+      const viewerCode = toDiscordLocale(viewer);
+      if (viewerCode) {
+        nameLocalizations[viewerCode] = languageName(code, viewerCode);
+      }
+    }
+
+    return {
+      value: lang,
+      name: languageName(code, "en"),
+      nativeName: languageName(code, code),
+      nameLocalizations,
+    };
+  });
+}
+
+/**
+ * Return true when a locale file for this language is loaded.
+ * @param {string} lang
+ * @returns {boolean}
+ */
+export function localeExists(lang) {
+  if (!loaded) {
+    loadLocales();
+  }
+  return locales.has(lang);
+}
+
+/**
+ * Get a language name in another language (for example "ja" in "en").
+ * @param {string} code language to name
+ * @param {string} inLocale language of the name
+ * @returns {string}
+ */
+function languageName(code, inLocale) {
+  try {
+    return new Intl.DisplayNames([inLocale], { type: "language" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
+
+/**
+ * Map a Discord interaction locale (for example "zh-TW") to a locale file name
+ * (for example "zh-tw"). Returns null when no file matches.
+ * @param {string} [code]
+ * @returns {string|null}
+ */
+function toFileLang(code) {
+  if (typeof code !== "string" || code === "") {
+    return null;
+  }
+
+  if (!loaded) {
+    loadLocales();
+  }
+
+  const lower = code.toLowerCase();
+  for (const lang of locales.keys()) {
+    if (lang.toLowerCase() === lower) {
+      return lang;
+    }
+  }
+
+  const base = lower.split("-")[0];
+  if (base !== lower) {
+    for (const lang of locales.keys()) {
+      if (lang.toLowerCase() === base) {
+        return lang;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Map a locale file name (for example "zh-tw") to a Discord locale code
+ * (for example "zh-TW"). Returns null when Discord does not support it.
+ * @param {string} lang
+ * @returns {string|null}
+ */
+function toDiscordLocale(lang) {
+  const lower = lang.toLowerCase();
+  return DISCORD_LOCALES.find((code) => code.toLowerCase() === lower) || null;
 }
 
 function interpolate(template, vars, key) {

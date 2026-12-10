@@ -18,7 +18,16 @@ packageJson.version = newVersion;
 writeFileSync("package.json", JSON.stringify(packageJson, null, 2) + "\n", "utf-8");
 console.log("Updated package.json");
 
-const files = ["README.md", "README.ja.md", "DOCUMENTATION.md", "DOCUMENTATION.ja.md"];
+const files = [
+  "README.md",
+  "README.ja.md",
+  "README.zh-tw.md",
+  "README.zh-cn.md",
+  "DOCUMENTATION.md",
+  "DOCUMENTATION.ja.md",
+  "DOCUMENTATION.zh-tw.md",
+  "DOCUMENTATION.zh-cn.md",
+];
 
 const escaped = oldVersion.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const re = new RegExp(`(?<=^|[^\\d])${escaped}(?=[^\\d]|$)`, "gm");
