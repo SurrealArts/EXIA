@@ -66,6 +66,14 @@ export async function handleDebugCommand(interaction, db) {
         ? `<#${config.honeypot_channel_id}>`
         : t(lang, "embed.debug.notSet"),
     }),
+    t(lang, "embed.debug.brandProfile", {
+      avatar: interaction.guild.members.me?.avatar
+        ? `${interaction.guild.members.me.avatar.slice(0, 8)}…`
+        : t(lang, "embed.debug.notSet"),
+      banner: interaction.guild.members.me?.banner
+        ? `${interaction.guild.members.me.banner.slice(0, 8)}…`
+        : t(lang, "embed.debug.notSet"),
+    }),
     "",
   );
 

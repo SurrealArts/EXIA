@@ -216,6 +216,16 @@ export async function showConfigView(interaction, db, lang) {
         : t(lang, "embed.config.general.notSet"),
     }),
     t(lang, "embed.config.general.honeypotAction", { action: honeyActionLabel }),
+    t(lang, "embed.config.general.brandAvatar", {
+      state: interaction.guild.members.me?.avatar
+        ? t(lang, "embed.config.general.set")
+        : t(lang, "embed.config.general.notSet"),
+    }),
+    t(lang, "embed.config.general.brandBanner", {
+      state: interaction.guild.members.me?.banner
+        ? t(lang, "embed.config.general.set")
+        : t(lang, "embed.config.general.notSet"),
+    }),
   ];
 
   const embed = new EmbedBuilder()
