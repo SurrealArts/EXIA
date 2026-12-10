@@ -51,6 +51,8 @@ function createTables() {
       appeal_link TEXT,
       rejoin_link TEXT,
       honeypot_channel_id TEXT,
+      honeypot_action TEXT DEFAULT 'ban',
+      honeypot_timeout_seconds INTEGER DEFAULT 600,
       active_profile TEXT DEFAULT 'Standard',
       created_at TEXT DEFAULT (datetime('now')),
       updated_at TEXT DEFAULT (datetime('now'))
@@ -158,6 +160,36 @@ function runMigrations() {
     clog(console.log, `${LOG_TAG} Migration (v4): added language column to GuildConfiguration`);
   } else {
     clog(console.log, `${LOG_TAG} Migration (v4): language column already exists, skipping`);
+  }
+
+  if (!gcColumns.includes("honeypot_action")) {
+    db.exec("ALTER TABLE GuildConfiguration ADD COLUMN honeypot_action TEXT DEFAULT 'ban'");
+    clog(
+      console.log,
+      `${LOG_TAG} Migration (v5): added honeypot_action column to GuildConfiguration`,
+    );
+  } else {
+    clog(console.log, `${LOG_TAG} Migration (v5): honeypot_action column already exists, skipping`);
+  }
+
+  const gcColumnsV6 = db
+    .prepare("PRAGMA table_info(GuildConfiguration)")
+    .all()
+    .map((c) => c.name);
+
+  if (!gcColumnsV6.includes("honeypot_timeout_seconds")) {
+    db.exec(
+      "ALTER TABLE GuildConfiguration ADD COLUMN honeypot_timeout_seconds INTEGER DEFAULT 600",
+    );
+    clog(
+      console.log,
+      `${LOG_TAG} Migration (v6): added honeypot_timeout_seconds column to GuildConfiguration`,
+    );
+  } else {
+    clog(
+      console.log,
+      `${LOG_TAG} Migration (v6): honeypot_timeout_seconds column already exists, skipping`,
+    );
   }
 
   const profiles = db

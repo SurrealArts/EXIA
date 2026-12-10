@@ -1,6 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { t } from "../../core/locale.js";
 import { MODULE_NAMES } from "../../core/database.js";
+import { resolveHoneypotAction, resolveHoneypotTimeoutMs } from "../../modules/honeypotTrap.js";
 
 /**
  * Build the three inline fields describing a module's status, weight and critical flag.
@@ -190,6 +191,13 @@ export async function showConfigView(interaction, db, lang) {
     .prepare("SELECT active_profile FROM GuildConfiguration WHERE guild_id = ?")
     .get(interaction.guildId);
 
+  const honeyAction = resolveHoneypotAction(config);
+  const honeyActionLabel =
+    t(lang, "command.config.honeypot.action.options.action.choices." + honeyAction) +
+    (honeyAction === "timeout"
+      ? ` (${Math.round(resolveHoneypotTimeoutMs(config) / 60_000)} min)`
+      : "");
+
   const generalLines = [
     t(lang, "embed.config.general.logChannel", {
       channel: config?.log_channel_id
@@ -207,6 +215,7 @@ export async function showConfigView(interaction, db, lang) {
         ? `<#${config.honeypot_channel_id}>`
         : t(lang, "embed.config.general.notSet"),
     }),
+    t(lang, "embed.config.general.honeypotAction", { action: honeyActionLabel }),
   ];
 
   const embed = new EmbedBuilder()

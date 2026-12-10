@@ -479,6 +479,67 @@ export const configCommand = new SlashCommandBuilder()
               })
               .setRequired(true),
           ),
+      )
+      .addSubcommand((sub) =>
+        sub
+          .setName("action")
+          .setDescription(t("en", "command.config.honeypot.action.description"))
+          .setDescriptionLocalizations({
+            ja: t("ja", "command.config.honeypot.action.description"),
+          })
+          .addStringOption((opt) =>
+            opt
+              .setName("action")
+              .setDescription(t("en", "command.config.honeypot.action.options.action.description"))
+              .setDescriptionLocalizations({
+                ja: t("ja", "command.config.honeypot.action.options.action.description"),
+              })
+              .setRequired(true)
+              .addChoices(
+                {
+                  name: t("en", "command.config.honeypot.action.options.action.choices.timeout"),
+                  value: "timeout",
+                  name_localizations: {
+                    ja: t("ja", "command.config.honeypot.action.options.action.choices.timeout"),
+                  },
+                },
+                {
+                  name: t("en", "command.config.honeypot.action.options.action.choices.kick"),
+                  value: "kick",
+                  name_localizations: {
+                    ja: t("ja", "command.config.honeypot.action.options.action.choices.kick"),
+                  },
+                },
+                {
+                  name: t("en", "command.config.honeypot.action.options.action.choices.ban"),
+                  value: "ban",
+                  name_localizations: {
+                    ja: t("ja", "command.config.honeypot.action.options.action.choices.ban"),
+                  },
+                },
+              ),
+          ),
+      )
+      .addSubcommand((sub) =>
+        sub
+          .setName("duration")
+          .setDescription(t("en", "command.config.honeypot.duration.description"))
+          .setDescriptionLocalizations({
+            ja: t("ja", "command.config.honeypot.duration.description"),
+          })
+          .addIntegerOption((opt) =>
+            opt
+              .setName("minutes")
+              .setDescription(
+                t("en", "command.config.honeypot.duration.options.minutes.description"),
+              )
+              .setDescriptionLocalizations({
+                ja: t("ja", "command.config.honeypot.duration.options.minutes.description"),
+              })
+              .setRequired(true)
+              .setMinValue(1)
+              .setMaxValue(40320),
+          ),
       ),
   )
 

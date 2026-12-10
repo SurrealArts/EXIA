@@ -103,7 +103,7 @@ EXIA/
 │   │   ├── en.json                   # 英語ロケール文字列
 │   │   └── ja.json                   # 日本語ロケール文字列
 │   ├── modules/
-│   │   ├── honeypotTrap.js           # 制限チャンネルメッセージに対する fast-track 禁止
+│   │   ├── honeypotTrap.js           # 制限チャンネルメッセージに対する fast-track 処罰（タイムアウト/キック/BAN）
 │   │   ├── honeypotTrap.test.js      # ハニーポットの Vitest スイート
 │   │   ├── mentionGuard.js           # @everyone/@here/@role 検出 + 動的乗数
 │   │   ├── mentionGuard.test.js      # メンションガードの Vitest スイート
@@ -228,17 +228,17 @@ pnpm 11 は設定を `pnpm-workspace.yaml` から読み取ります (package.jso
 
 #### テーブル
 
-| テーブル                 | 主キー                                                                                                                                            | 説明                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **GuildConfiguration**   | `guild_id TEXT`                                                                                                                                   | ギルドごとの設定: log_channel_id、appeal_link、rejoin_link、honeypot_channel_id、active_profile、タイムスタンプ |
-| **ModuleWeights**        | `(guild_id, module_name)`                                                                                                                         | モジュールのトグル: weight (INT)、is_critical (BOOL)、is_enabled (BOOL)                                         |
-| **ThresholdActions**     | `(guild_id, pressure_tier)`                                                                                                                       | プレッシャー → アクションのマッピング: action (TEXT)、message_delete_seconds (INT)、pressure (INT)              |
-| **RegexRules**           | `(guild_id, rule_identifier)`                                                                                                                     | カスタム正規表現パターン: pattern (TEXT)、threat_weight (INT)、is_critical (BOOL)                               |
-| **ConfigProfiles**       | `(guild_id, profile_name)`                                                                                                                        | 名前付き設定スナップショット: profile_data (JSON TEXT)、is_locked (BOOL)                                        |
-| **RaidState**            | `guild_id TEXT`                                                                                                                                   | アクティブなレイドステージ、権限バックアップ JSON ブロブ、started_at                                            |
-| **MentionUserWhitelist** | `(guild_id, user_id)`                                                                                                                             | メンションガードのロールメンションフラグを免除されたユーザー (任意のロールをメンション可能)                     |
-| **MentionRoleWhitelist** | `(guild_id, role_id)`                                                                                                                             | 誰でもメンションガードのフラグなしでメンションできるロール                                                      |
-| **Indexes**              | `idx_module_weights_guild`、`idx_threshold_tier`、`idx_regex_rules_guild`、`idx_mention_user_whitelist_guild`、`idx_mention_role_whitelist_guild` | パフォーマンスインデックス                                                                                      |
+| テーブル                 | 主キー                                                                                                                                            | 説明                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GuildConfiguration**   | `guild_id TEXT`                                                                                                                                   | ギルドごとの設定: log_channel_id、appeal_link、rejoin_link、honeypot_channel_id、honeypot_action (TEXT、デフォルト 'ban')、honeypot_timeout_seconds (INTEGER、デフォルト 600)、active_profile、タイムスタンプ |
+| **ModuleWeights**        | `(guild_id, module_name)`                                                                                                                         | モジュールのトグル: weight (INT)、is_critical (BOOL)、is_enabled (BOOL)                                                                                                                                       |
+| **ThresholdActions**     | `(guild_id, pressure_tier)`                                                                                                                       | プレッシャー → アクションのマッピング: action (TEXT)、message_delete_seconds (INT)、pressure (INT)                                                                                                            |
+| **RegexRules**           | `(guild_id, rule_identifier)`                                                                                                                     | カスタム正規表現パターン: pattern (TEXT)、threat_weight (INT)、is_critical (BOOL)                                                                                                                             |
+| **ConfigProfiles**       | `(guild_id, profile_name)`                                                                                                                        | 名前付き設定スナップショット: profile_data (JSON TEXT)、is_locked (BOOL)                                                                                                                                      |
+| **RaidState**            | `guild_id TEXT`                                                                                                                                   | アクティブなレイドステージ、権限バックアップ JSON ブロブ、started_at                                                                                                                                          |
+| **MentionUserWhitelist** | `(guild_id, user_id)`                                                                                                                             | メンションガードのロールメンションフラグを免除されたユーザー (任意のロールをメンション可能)                                                                                                                   |
+| **MentionRoleWhitelist** | `(guild_id, role_id)`                                                                                                                             | 誰でもメンションガードのフラグなしでメンションできるロール                                                                                                                                                    |
+| **Indexes**              | `idx_module_weights_guild`、`idx_threshold_tier`、`idx_regex_rules_guild`、`idx_mention_user_whitelist_guild`、`idx_mention_role_whitelist_guild` | パフォーマンスインデックス                                                                                                                                                                                    |
 
 新しいテーブルは起動時に `CREATE TABLE IF NOT EXISTS` で自動作成されるため、既存のデータベースは手動マイグレーションなしで対応できます (カラム追加は `runMigrations()` で処理)。
 
@@ -407,7 +407,7 @@ messageCreate
 
 #### **2. ハニーポットチェック**
 
-`checkHoneypot(message, db)` (§5.3 参照) を呼び出す。トリガーされ、ホワイトリストにない場合、`applyPressure(..., isCritical=true)` を呼び出して fast-track で ban する。理由: `"制限されたチャンネルにメッセージを送信しました"` を記録。
+`checkHoneypot(message, db)` (§5.3 参照) を呼び出す。トリガーされ、ホワイトリストにない場合、`applyPressure(..., isCritical=true)` を呼び出して fast-track の制裁を実行し、設定されたハニーポットアクション（`timeout`、`kick`、`ban`、デフォルトは `ban`）を適用する。理由: `"制限されたチャンネルにメッセージを送信しました"` を記録。
 
 #### **3. ユーザープロフィール監査**
 
@@ -452,9 +452,11 @@ messageCreate
 4. **トリガーとなったメッセージを削除**
 5. アクション前に理由テキストとともに DM をユーザーに送信:
    - **warn:** 警告テキストを DM、タイマー付き通知をチャンネルに送信
-   - **mute:** 理由 + 10 分間の期間を DM、10 分間のタイムアウトを適用、タイマー付き通知を送信
+   - **mute:** 理由 + 固定 10 分間の期間を DM、10 分間のタイムアウトを適用、タイマー付き通知を送信
+   - **timeout:** 理由 + 設定されたハニーポット期間を DM、その期間のタイムアウトを適用
    - **kick:** 理由 + 再参加リンクを DM、メンバーをキック
    - **ban:** 理由 + アピール連絡先を DM、`deleteMessageSeconds` (0〜604800 に制限) でメンバーを BAN
+   - DM を送信できない場合、`timeout`、`kick`、`ban` アクションではチャンネルにフォールバック通知を投稿する
 6. アクションテレメトリをエンキュー
 7. `finally` ブロックで mutex を解放
 
@@ -503,6 +505,8 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 | `regex edit`             | ルールデータが事前入力されたモーダルを開く                                                  |
 | `regex delete`           | 識別子でルールを削除                                                                        |
 | `honeypot set`           | ハニーポットチャンネルを設定                                                                |
+| `honeypot action`        | トリガー時に適用する処罰を設定 (`timeout`、`kick`、`ban`)                                   |
+| `honeypot duration`      | タイムアウト期間を分単位で設定 (1〜40320、秒単位で保存)                                     |
 | `logchannel set`         | テレメトリログチャンネルを設定                                                              |
 | `mention-whitelist user` | ユーザーをメンションホワイトリストに追加/削除 (そのユーザーは任意のロールをメンション可能)  |
 | `mention-whitelist role` | ロールをメンションホワイトリストに追加/削除 (誰でもそのロールをメンション可能)              |
@@ -512,6 +516,7 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 `/config view` の埋め込み:
 
 - プロフィール名、ログチャンネル、アピール/再参加リンク、ハニーポットチャンネルを表示
+- チャンネル行の下に設定されたハニーポットアクションを表示（例: `Honeypot action: Timeout (10 min)` または `Honeypot action: Ban`）
 - モジュールフィールド: モジュールごとに 3 列 (絵文字+名前、重み、クリティカル)
   - `regex` は重みをルール重みの最小〜最大範囲で表示
   - `user_profile` は値を "乗数"、段階の内訳として表示
@@ -660,7 +665,7 @@ const channelActivity = new Map();
 
 ### 5.3 ハニーポットトラップ (`src/modules/honeypotTrap.js`)
 
-管理者以外のユーザーが指定されたハニーポットチャンネルにメッセージを送信した場合、fast-track 禁止をトリガーする。
+管理者以外のユーザーが指定されたハニーポットチャンネルにメッセージを送信した場合、fast-track の制裁をトリガーする。処罰はギルドごとに設定可能: `timeout`、`kick`、`ban`（デフォルトは `ban`）。
 
 #### `checkHoneypot(message, db)`
 
@@ -670,7 +675,7 @@ const channelActivity = new Map();
 4. 作成者が Administrator 権限を持っている場合 → `{ triggered: true, whitelisted: true }` (バイパス)
 5. それ以外の場合 → `{ triggered: true, whitelisted: false }`
 
-呼び出し元 (messageCreate.js) は `triggered && !whitelisted` の場合のみ動作。
+呼び出し元 (messageCreate.js) は `triggered && !whitelisted` の場合のみ動作し、ギルドに設定されたハニーポットアクション（`timeout`、`kick`、`ban`、デフォルトは `ban`）を適用する。
 
 ### 5.4 ユーザープロフィール (`src/modules/userProfile.js`)
 
@@ -854,6 +859,8 @@ const mentionState = new Map();
 /config regex edit <identifier>
 /config regex delete <identifier>
 /config honeypot set <channel>
+/config honeypot action <timeout|kick|ban>
+/config honeypot duration <minutes>
 /config logchannel set <channel>
 /config mention-whitelist user <add|remove> <user>
 /config mention-whitelist role <add|remove> <role>
@@ -863,6 +870,8 @@ const mentionState = new Map();
 
 モジュール選択肢: `user_profile`、`velocity`、`honeypot`、`regex`、`mention_guard`
 段階選択肢: 1 (warn)、2 (mute)、3 (kick)、4 (ban)
+ハニーポットアクション選択肢: `timeout`、`kick`、`ban`（デフォルトは `ban`）
+ハニーポット期間: 1〜40320 分（秒単位で保存、`timeout` アクションでのみ使用）
 
 ### 6.2 アピール (`src/commands/appeals.js`)
 
@@ -1050,7 +1059,7 @@ handleMessageCreate(message)
     ├── はい → executeSanction:
     │   ├── メッセージ削除
     │   ├── 理由を DM でユーザーに送信
-    │   ├── アクション適用 (warn/mute/kick/ban)
+    │   ├── アクション適用 (warn/mute/timeout/kick/ban)
     │   ├── recordSpike(guildId)
     │   └── enqueue(action, ...)
     └── いいえ → スキップ

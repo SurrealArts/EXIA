@@ -1,7 +1,11 @@
 import { getDatabase, applyStandardProfile } from "../core/database.js";
 import { applyPressure, acquireMutex, releaseMutex } from "../core/pressureEngine.js";
 import { consumeToken } from "../modules/velocityBucket.js";
-import { checkHoneypot } from "../modules/honeypotTrap.js";
+import {
+  checkHoneypot,
+  resolveHoneypotAction,
+  resolveHoneypotTimeoutMs,
+} from "../modules/honeypotTrap.js";
 import { evaluateRegex } from "../modules/regexSandbox.js";
 import { auditAndTrackProfile } from "../modules/userProfile.js";
 import { checkMentionGuard } from "../modules/mentionGuard.js";
@@ -44,6 +48,8 @@ export default async function handleMessageCreate(message) {
       appeal_link: null,
       rejoin_link: null,
       honeypot_channel_id: null,
+      honeypot_action: "ban",
+      honeypot_timeout_seconds: 600,
       active_profile: "Standard",
     };
   }
@@ -81,12 +87,18 @@ export default async function handleMessageCreate(message) {
     `${LOG_TAG} Honeypot check — triggered: ${honey.triggered}, whitelisted: ${honey.whitelisted}`,
   );
   if (honey.triggered && !honey.whitelisted) {
-    highestAction = applyPressure(guildId, userId, 0, true);
+    const honeyPressure = applyPressure(guildId, userId, 0, true);
+    const honeyAction = resolveHoneypotAction(guildConfig);
+    highestAction = {
+      ...honeyPressure,
+      action: honeyAction,
+      timeoutMs: resolveHoneypotTimeoutMs(guildConfig),
+    };
     isFastTrack = true;
     flagReasons.push(t(lang, "flag.reason.honeypot"));
     clog(
       console.warn,
-      `${LOG_TAG} FAST-TRACK: Honeypot triggered — user ${userId} flagged for honeypot violation`,
+      `${LOG_TAG} FAST-TRACK: Honeypot triggered — user ${userId} flagged for honeypot violation, action: ${honeyAction}`,
     );
   }
 
@@ -261,7 +273,7 @@ export default async function handleMessageCreate(message) {
 
 /**
  * @param {import('discord.js').Message} message
- * @param {{ action: string, tier: number, message_delete_seconds?: number }} threshold
+ * @param {{ action: string, tier: number, message_delete_seconds?: number, timeoutMs?: number }} threshold
  * @param {import('better-sqlite3').Database} db
  * @param {object} guildConfig
  * @param {string[]} flagReasons
@@ -370,23 +382,69 @@ async function executeSanction(message, threshold, db, guildConfig, flagReasons)
         break;
       }
 
+      case "timeout": {
+        const duration = threshold.timeoutMs ?? 600_000;
+        const minutes = Math.round(duration / 60_000);
+        clog(console.log, `${LOG_TAG} Executing TIMEOUT for ${userId} — ${minutes} minutes`);
+        const dmSent =
+          (await safeExecute(() =>
+            member
+              .send(
+                t(lang, "sanction.timeout.dm", {
+                  guildName: message.guild.name,
+                  reason: reasonText,
+                  minutes,
+                }),
+              )
+              .catch(() => {
+                clog(console.log, `${LOG_TAG} Could not DM ${userId} — DMs likely disabled`);
+                return null;
+              }),
+          )) !== null;
+        await safeExecute(() =>
+          member.timeout(duration, t(lang, "sanction.auditReason", { tier })),
+        );
+        if (!dmSent) {
+          await sendTimedNotice(
+            message,
+            t(lang, "sanction.notice.dmFallback", {
+              action: t(lang, "command.config.honeypot.action.options.action.choices." + action),
+            }),
+            deleteSeconds,
+          );
+        }
+        clog(console.log, `${LOG_TAG} TIMEOUT complete for ${userId}`);
+        break;
+      }
+
       case "kick": {
         clog(console.log, `${LOG_TAG} Executing KICK for ${userId}`);
         const rejoinLink = guildConfig.rejoin_link || t(lang, "sanction.fallback.rejoinLink");
-        await safeExecute(() =>
-          member
-            .send(
-              t(lang, "sanction.kick.dm", {
-                guildName: message.guild.name,
-                reason: reasonText,
-                rejoinLink,
+        const dmSent =
+          (await safeExecute(() =>
+            member
+              .send(
+                t(lang, "sanction.kick.dm", {
+                  guildName: message.guild.name,
+                  reason: reasonText,
+                  rejoinLink,
+                }),
+              )
+              .catch(() => {
+                clog(console.log, `${LOG_TAG} Could not DM ${userId} — DMs likely disabled`);
+                return null;
               }),
-            )
-            .catch(() =>
-              clog(console.log, `${LOG_TAG} Could not DM ${userId} — DMs likely disabled`),
-            ),
-        );
+          )) !== null;
         await safeExecute(() => member.kick(t(lang, "sanction.auditReason", { tier })));
+        if (!dmSent) {
+          await sendTimedNotice(
+            message,
+            t(lang, "sanction.notice.dmFallback", {
+              action: t(lang, "command.config.honeypot.action.options.action.choices." + action),
+            }),
+            deleteSeconds,
+          );
+        }
         clog(console.log, `${LOG_TAG} KICK complete for ${userId}`);
         break;
       }
@@ -394,19 +452,21 @@ async function executeSanction(message, threshold, db, guildConfig, flagReasons)
       case "ban": {
         clog(console.log, `${LOG_TAG} Executing BAN for ${userId}`);
         const appealContact = guildConfig.appeal_link || t(lang, "sanction.fallback.appealContact");
-        await safeExecute(() =>
-          member
-            .send(
-              t(lang, "sanction.ban.dm", {
-                guildName: message.guild.name,
-                reason: reasonText,
-                appealContact,
+        const dmSent =
+          (await safeExecute(() =>
+            member
+              .send(
+                t(lang, "sanction.ban.dm", {
+                  guildName: message.guild.name,
+                  reason: reasonText,
+                  appealContact,
+                }),
+              )
+              .catch(() => {
+                clog(console.log, `${LOG_TAG} Could not DM ${userId} — DMs likely disabled`);
+                return null;
               }),
-            )
-            .catch(() =>
-              clog(console.log, `${LOG_TAG} Could not DM ${userId} — DMs likely disabled`),
-            ),
-        );
+          )) !== null;
         const banDeleteSeconds = Math.min(deleteSeconds > 120 ? deleteSeconds : 86400, 604800);
         clog(console.log, `${LOG_TAG} Ban deleteMessageSeconds: ${banDeleteSeconds}`);
         await safeExecute(() =>
@@ -415,6 +475,15 @@ async function executeSanction(message, threshold, db, guildConfig, flagReasons)
             deleteMessageSeconds: banDeleteSeconds,
           }),
         );
+        if (!dmSent) {
+          await sendTimedNotice(
+            message,
+            t(lang, "sanction.notice.dmFallback", {
+              action: t(lang, "command.config.honeypot.action.options.action.choices." + action),
+            }),
+            deleteSeconds,
+          );
+        }
         clog(console.log, `${LOG_TAG} BAN complete for ${userId}`);
         break;
       }

@@ -4,6 +4,7 @@ import { toggleModule, setModuleWeight, setModuleCritical } from "./modules.js";
 import { assignThreshold } from "./thresholds.js";
 import { createRegexRule, listRegexRules, editRegexRule, deleteRegexRule } from "./regex.js";
 import { setHoneypotChannel, setLogChannel } from "./channels.js";
+import { setHoneypotAction, setHoneypotDuration } from "./honeypot.js";
 import { updateUserWhitelist, updateRoleWhitelist, listWhitelist } from "./whitelist.js";
 import { showConfigView } from "./view.js";
 
@@ -21,6 +22,8 @@ export const configRoutes = {
   "regex:edit": editRegexRule,
   "regex:delete": deleteRegexRule,
   "honeypot:set": setHoneypotChannel,
+  "honeypot:action": setHoneypotAction,
+  "honeypot:duration": setHoneypotDuration,
   "logchannel:set": setLogChannel,
   "mention-whitelist:user": updateUserWhitelist,
   "mention-whitelist:role": updateRoleWhitelist,

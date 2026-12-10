@@ -103,7 +103,7 @@ EXIA/
 │   │   ├── en.json                   # English locale strings
 │   │   └── ja.json                   # Japanese locale strings
 │   ├── modules/
-│   │   ├── honeypotTrap.js           # Fast-track ban on restricted channel messages
+│   │   ├── honeypotTrap.js           # Fast-track punish (timeout/kick/ban) on restricted channel messages
 │   │   ├── honeypotTrap.test.js      # Vitest suite for honeypot
 │   │   ├── mentionGuard.js           # @everyone/@here/@role detection + dynamic multiplier
 │   │   ├── mentionGuard.test.js      # Vitest suite for mention guard
@@ -228,17 +228,17 @@ Initializes a **better-sqlite3** connection in **WAL mode** with foreign keys en
 
 #### Tables
 
-| Table                    | Primary Key                                                                                                                                       | Description                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **GuildConfiguration**   | `guild_id TEXT`                                                                                                                                   | Per-guild settings: log_channel_id, appeal_link, rejoin_link, honeypot_channel_id, active_profile, timestamps |
-| **ModuleWeights**        | `(guild_id, module_name)`                                                                                                                         | Module toggles: weight (INT), is_critical (BOOL), is_enabled (BOOL)                                           |
-| **ThresholdActions**     | `(guild_id, pressure_tier)`                                                                                                                       | Pressure → action mapping: action (TEXT), message_delete_seconds (INT), pressure (INT)                        |
-| **RegexRules**           | `(guild_id, rule_identifier)`                                                                                                                     | Custom regex patterns: pattern (TEXT), threat_weight (INT), is_critical (BOOL)                                |
-| **ConfigProfiles**       | `(guild_id, profile_name)`                                                                                                                        | Named config snapshots: profile_data (JSON TEXT), is_locked (BOOL)                                            |
-| **RaidState**            | `guild_id TEXT`                                                                                                                                   | Active raid stage, permission backup JSON blob, started_at                                                    |
-| **MentionUserWhitelist** | `(guild_id, user_id)`                                                                                                                             | Users exempt from mention guard role-ping flags (can ping any role)                                           |
-| **MentionRoleWhitelist** | `(guild_id, role_id)`                                                                                                                             | Roles that anyone may mention without mention guard flags                                                     |
-| **Indexes**              | `idx_module_weights_guild`, `idx_threshold_tier`, `idx_regex_rules_guild`, `idx_mention_user_whitelist_guild`, `idx_mention_role_whitelist_guild` | Performance indexes                                                                                           |
+| Table                    | Primary Key                                                                                                                                       | Description                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GuildConfiguration**   | `guild_id TEXT`                                                                                                                                   | Per-guild settings: log_channel_id, appeal_link, rejoin_link, honeypot_channel_id, honeypot_action (TEXT, default 'ban'), honeypot_timeout_seconds (INTEGER, default 600), active_profile, timestamps |
+| **ModuleWeights**        | `(guild_id, module_name)`                                                                                                                         | Module toggles: weight (INT), is_critical (BOOL), is_enabled (BOOL)                                                                                                                                   |
+| **ThresholdActions**     | `(guild_id, pressure_tier)`                                                                                                                       | Pressure → action mapping: action (TEXT), message_delete_seconds (INT), pressure (INT)                                                                                                                |
+| **RegexRules**           | `(guild_id, rule_identifier)`                                                                                                                     | Custom regex patterns: pattern (TEXT), threat_weight (INT), is_critical (BOOL)                                                                                                                        |
+| **ConfigProfiles**       | `(guild_id, profile_name)`                                                                                                                        | Named config snapshots: profile_data (JSON TEXT), is_locked (BOOL)                                                                                                                                    |
+| **RaidState**            | `guild_id TEXT`                                                                                                                                   | Active raid stage, permission backup JSON blob, started_at                                                                                                                                            |
+| **MentionUserWhitelist** | `(guild_id, user_id)`                                                                                                                             | Users exempt from mention guard role-ping flags (can ping any role)                                                                                                                                   |
+| **MentionRoleWhitelist** | `(guild_id, role_id)`                                                                                                                             | Roles that anyone may mention without mention guard flags                                                                                                                                             |
+| **Indexes**              | `idx_module_weights_guild`, `idx_threshold_tier`, `idx_regex_rules_guild`, `idx_mention_user_whitelist_guild`, `idx_mention_role_whitelist_guild` | Performance indexes                                                                                                                                                                                   |
 
 New tables are auto-created on startup via `CREATE TABLE IF NOT EXISTS`, so existing databases pick them up without manual migration (column additions go through `runMigrations()`).
 
@@ -407,7 +407,7 @@ Queries `GuildConfiguration` by guild ID. If no row exists, calls `applyStandard
 
 #### **2. Honeypot Check**
 
-Calls `checkHoneypot(message, db)` (see §5.3). If triggered and not whitelisted, calls `applyPressure(..., isCritical=true)` which fast-tracks to ban. Records reason: `"sent a message in a restricted channel"`.
+Calls `checkHoneypot(message, db)` (see §5.3). If triggered and not whitelisted, calls `applyPressure(..., isCritical=true)` which fast-tracks the sanction, applying the configured honeypot action (`timeout`, `kick` or `ban`, default `ban`). Records reason: `"sent a message in a restricted channel"`.
 
 #### **3. User Profile Audit**
 
@@ -452,9 +452,11 @@ Called if `highestAction.action` is non-null:
 4. **Deletes the triggering message**
 5. Sends DM user with reason text before the action:
    - **warn:** DMs warning text, sends timed notice in channel
-   - **mute:** DMs reason + 10-minute duration, applies 10-minute timeout, sends timed notice
+   - **mute:** DMs reason + fixed 10-minute duration, applies 10-minute timeout, sends timed notice
+   - **timeout:** DMs reason + the configured honeypot duration, applies that timeout
    - **kick:** DMs reason + rejoin link, kicks member
    - **ban:** DMs reason + appeal contact, bans member with `deleteMessageSeconds` (clamped to 0–604800)
+   - If the DM cannot be delivered, a fallback notice is posted in the channel for the `timeout`, `kick` and `ban` actions
 6. Enqueues action telemetry
 7. Releases mutex in `finally` block
 
@@ -503,6 +505,8 @@ Dispatches through `configRoutes` in `src/handlers/config/index.js`; each subcom
 | `regex edit`             | Opens modal pre-filled with rule data                                             |
 | `regex delete`           | Deletes rule by identifier                                                        |
 | `honeypot set`           | Sets honeypot channel                                                             |
+| `honeypot action`        | Sets the punishment applied on trigger (`timeout`, `kick` or `ban`)               |
+| `honeypot duration`      | Sets the timeout duration in minutes (1–40320, stored in seconds)                 |
 | `logchannel set`         | Sets telemetry log channel                                                        |
 | `mention-whitelist user` | Adds/removes a user to the mention whitelist (that user may ping any role)        |
 | `mention-whitelist role` | Adds/removes a role to the mention whitelist (anyone may ping that role)          |
@@ -512,6 +516,7 @@ Dispatches through `configRoutes` in `src/handlers/config/index.js`; each subcom
 The `/config view` embed:
 
 - Displays profile name, log channel, appeal/rejoin links, honeypot channel
+- Shows the configured honeypot action under the channel line, e.g. `Honeypot action: Timeout (10 min)` or `Honeypot action: Ban`
 - Module fields: 3 columns per module (emoji+name, weight, critical)
   - `regex` shows weight as min~max range of rule weights
   - `user_profile` shows "Multiplier" as value and tier breakdown
@@ -660,7 +665,7 @@ Receives `workerData.pattern` and `workerData.content`, creates `new RegExp(patt
 
 ### 5.3 Honeypot Trap (`src/modules/honeypotTrap.js`)
 
-Triggers a fast-track ban when a non-admin user sends a message in a designated honeypot channel.
+Triggers a fast-track sanction when a non-admin user sends a message in a designated honeypot channel. The punishment is configurable per guild: `timeout`, `kick` or `ban` (default `ban`).
 
 #### `checkHoneypot(message, db)`
 
@@ -670,7 +675,7 @@ Triggers a fast-track ban when a non-admin user sends a message in a designated 
 4. If author has Administrator permission → `{ triggered: true, whitelisted: true }` (bypass)
 5. Otherwise → `{ triggered: true, whitelisted: false }`
 
-The caller (messageCreate.js) only acts on `triggered && !whitelisted`.
+The caller (messageCreate.js) only acts on `triggered && !whitelisted`, applying the guild's configured honeypot action (`timeout`, `kick` or `ban`, default `ban`).
 
 ### 5.4 User Profile (`src/modules/userProfile.js`)
 
@@ -854,6 +859,8 @@ Command structure:
 /config regex edit <identifier>
 /config regex delete <identifier>
 /config honeypot set <channel>
+/config honeypot action <timeout|kick|ban>
+/config honeypot duration <minutes>
 /config logchannel set <channel>
 /config mention-whitelist user <add|remove> <user>
 /config mention-whitelist role <add|remove> <role>
@@ -862,7 +869,9 @@ Command structure:
 ```
 
 Module choices: `user_profile`, `velocity`, `honeypot`, `regex`, `mention_guard`  
-Tier choices: 1 (warn), 2 (mute), 3 (kick), 4 (ban)
+Tier choices: 1 (warn), 2 (mute), 3 (kick), 4 (ban)  
+Honeypot action choices: `timeout`, `kick`, `ban` (default `ban`)  
+Honeypot duration: 1–40320 minutes (stored in seconds; only used by the `timeout` action)
 
 ### 6.2 Appeals (`src/commands/appeals.js`)
 
@@ -1050,7 +1059,7 @@ handleMessageCreate(message)
     ├── Yes → executeSanction:
     │   ├── delete message
     │   ├── DM user with reason(s)
-    │   ├── apply action (warn/mute/kick/ban)
+    │   ├── apply action (warn/mute/timeout/kick/ban)
     │   ├── recordSpike(guildId)
     │   └── enqueue(action, ...)
     └── No  → skip
