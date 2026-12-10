@@ -7,6 +7,7 @@ import { setHoneypotChannel, setLogChannel } from "./channels.js";
 import { setHoneypotAction, setHoneypotDuration } from "./honeypot.js";
 import { updateUserWhitelist, updateRoleWhitelist, listWhitelist } from "./whitelist.js";
 import { showConfigView } from "./view.js";
+import { setBrandAvatar, setBrandBanner, resetBranding } from "./branding.js";
 
 /**
  * Dispatch table keyed by "<group>:<subcommand>".
@@ -28,6 +29,9 @@ export const configRoutes = {
   "mention-whitelist:user": updateUserWhitelist,
   "mention-whitelist:role": updateRoleWhitelist,
   "mention-whitelist:list": listWhitelist,
+  "branding:avatar": setBrandAvatar,
+  "branding:banner": setBrandBanner,
+  "branding:reset": resetBranding,
   ":view": showConfigView,
 };
 

@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
+import { t } from "../../core/locale.js";
 import {
   isSupportedImage,
   isTooLarge,
   checkCooldown,
   noteChange,
   releaseChange,
+  changeBranding,
   COOLDOWN_MS,
   MAX_IMAGE_BYTES,
 } from "./branding.js";
@@ -66,5 +68,85 @@ describe("per-guild cooldown", () => {
     noteChange("g-d", 1_000);
     releaseChange("g-d");
     expect(checkCooldown("g-d", 1_000)).toBe(0);
+  });
+});
+
+function makeInteraction({ guildId, fail } = {}) {
+  const edits = [];
+  const replies = [];
+  const me = {
+    editMe: async (patch) => {
+      edits.push(patch);
+      if (fail) {
+        throw fail;
+      }
+    },
+  };
+  return {
+    guildId,
+    user: { tag: "admin#0001" },
+    guild: { members: { fetchMe: async () => me } },
+    deferReply: async () => {},
+    editReply: async (content) => replies.push(content),
+    reply: async (payload) => replies.push(payload.content),
+    edits,
+    replies,
+  };
+}
+
+describe("changeBranding", () => {
+  it("applies the patch, records a reason, and confirms", async () => {
+    const i = makeInteraction({ guildId: "h-ok" });
+    await changeBranding(i, "en", { avatar: "https://cdn/a.png" }, "reply.config.branding.avatar");
+    expect(i.edits[0].avatar).toBe("https://cdn/a.png");
+    expect(i.edits[0].reason).toContain("admin#0001");
+    expect(i.replies[0]).toBe(t("en", "reply.config.branding.avatar"));
+  });
+
+  it("refuses a second change inside the cooldown window", async () => {
+    const i = makeInteraction({ guildId: "h-twice" });
+    await changeBranding(i, "en", { banner: "https://cdn/b.png" }, "reply.config.branding.banner");
+    await changeBranding(i, "en", { banner: "https://cdn/c.png" }, "reply.config.branding.banner");
+    expect(i.edits).toHaveLength(1);
+    expect(i.replies[1]).toBe(t("en", "reply.config.branding.cooldown", { minutes: 5 }));
+  });
+
+  it("does not block another guild", async () => {
+    const a = makeInteraction({ guildId: "h-guild-a" });
+    const b = makeInteraction({ guildId: "h-guild-b" });
+    await changeBranding(a, "en", { avatar: "https://cdn/a.png" }, "reply.config.branding.avatar");
+    await changeBranding(b, "en", { avatar: "https://cdn/b.png" }, "reply.config.branding.avatar");
+    expect(b.edits).toHaveLength(1);
+  });
+
+  it("releases the cooldown when the change fails", async () => {
+    const fail = Object.assign(new Error("boom"), { status: 500 });
+    const i = makeInteraction({ guildId: "h-fail", fail });
+    await changeBranding(i, "en", { avatar: "https://cdn/a.png" }, "reply.config.branding.avatar");
+    expect(i.replies[0]).toBe(t("en", "reply.config.branding.failed", { code: "unknown" }));
+    expect(checkCooldown("h-fail")).toBe(0);
+  });
+
+  it("reports a 429 as a rate limit in minutes", async () => {
+    const fail = Object.assign(new Error("429"), { status: 429, rawError: { retry_after: 120 } });
+    const i = makeInteraction({ guildId: "h-429", fail });
+    await changeBranding(i, "en", { banner: "https://cdn/a.png" }, "reply.config.branding.banner");
+    expect(i.replies[0]).toBe(t("en", "reply.config.branding.rateLimited", { minutes: 2 }));
+  });
+
+  it("clears both images in one call", async () => {
+    const i = makeInteraction({ guildId: "h-reset" });
+    await changeBranding(
+      i,
+      "en",
+      { avatar: null, banner: null },
+      "reply.config.branding.reset.both",
+    );
+    expect(i.edits[0]).toEqual({
+      avatar: null,
+      banner: null,
+      reason: expect.stringContaining("admin#0001"),
+    });
+    expect(i.replies[0]).toBe(t("en", "reply.config.branding.reset.both"));
   });
 });
