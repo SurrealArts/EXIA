@@ -190,8 +190,9 @@ EXIA/
 
 Workflow: `.github/workflows/docker-image.yml`
 
-- **Trigger:** Push to `main` or PR to `main`
-- **Build + Push** (single job): Checks out repo, sets up Docker Buildx, logs into GHCR, extracts metadata via `docker/metadata-action`, builds and pushes image to `ghcr.io/surrealarts/exia:latest`
+- **Trigger:** Push to `master`, release tag push (`vX.Y.Z`), or PR to `master`
+- **Test** (every trigger): installs, lints, and runs the test suite
+- **Build + Push** (release tags only, after tests pass): verifies the tag matches `package.json`'s `version` and points at the version-bump commit (`vX.Y.Z`), then checks out, sets up Docker Buildx, logs into GHCR, extracts metadata via `docker/metadata-action`, and builds and pushes `ghcr.io/surrealarts/exia:latest` plus the version (`X.Y.Z`) and `X.Y` tags
 - Cache: GitHub Actions cache (type=gha) for layers
 
 ### Dependabot

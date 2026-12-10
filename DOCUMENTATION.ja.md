@@ -190,8 +190,9 @@ EXIA/
 
 ワークフロー: `.github/workflows/docker-image.yml`
 
-- **トリガー:** `main` ブランチへのプッシュまたは `main` への PR
-- **ビルド + プッシュ** (単一ジョブ): リポジトリのチェックアウト、Docker Buildx のセットアップ、GHCR へのログイン、`docker/metadata-action` によるメタデータ抽出、イメージのビルドと `ghcr.io/surrealarts/exia:latest` へのプッシュ
+- **トリガー:** `master` ブランチへのプッシュ、リリースタグ (`vX.Y.Z`) のプッシュ、または `master` への PR
+- **テスト** (すべてのトリガー): インストール、lint、テストスイートの実行
+- **ビルド + プッシュ** (リリースタグのみ、テスト合格後): タグが `package.json` の `version` と一致し、バージョン更新コミット (`vX.Y.Z`) を指すことを検証したうえで、リポジトリのチェックアウト、Docker Buildx のセットアップ、GHCR へのログイン、`docker/metadata-action` によるメタデータ抽出を行い、`ghcr.io/surrealarts/exia:latest` とバージョン (`X.Y.Z`)、`X.Y` タグをビルドしてプッシュ
 - キャッシュ: レイヤー用の GitHub Actions キャッシュ (type=gha)
 
 ### Dependabot
