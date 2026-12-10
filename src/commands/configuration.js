@@ -545,6 +545,87 @@ export const configCommand = new SlashCommandBuilder()
 
   .addSubcommandGroup((group) =>
     group
+      .setName("branding")
+      .setDescription(t("en", "command.config.branding.description"))
+      .setDescriptionLocalizations({ ja: t("ja", "command.config.branding.description") })
+      .addSubcommand((sub) =>
+        sub
+          .setName("avatar")
+          .setDescription(t("en", "command.config.branding.avatar.description"))
+          .setDescriptionLocalizations({
+            ja: t("ja", "command.config.branding.avatar.description"),
+          })
+          .addAttachmentOption((opt) =>
+            opt
+              .setName("file")
+              .setDescription(t("en", "command.config.branding.avatar.options.file.description"))
+              .setDescriptionLocalizations({
+                ja: t("ja", "command.config.branding.avatar.options.file.description"),
+              })
+              .setRequired(true),
+          ),
+      )
+      .addSubcommand((sub) =>
+        sub
+          .setName("banner")
+          .setDescription(t("en", "command.config.branding.banner.description"))
+          .setDescriptionLocalizations({
+            ja: t("ja", "command.config.branding.banner.description"),
+          })
+          .addAttachmentOption((opt) =>
+            opt
+              .setName("file")
+              .setDescription(t("en", "command.config.branding.banner.options.file.description"))
+              .setDescriptionLocalizations({
+                ja: t("ja", "command.config.branding.banner.options.file.description"),
+              })
+              .setRequired(true),
+          ),
+      )
+      .addSubcommand((sub) =>
+        sub
+          .setName("reset")
+          .setDescription(t("en", "command.config.branding.reset.description"))
+          .setDescriptionLocalizations({
+            ja: t("ja", "command.config.branding.reset.description"),
+          })
+          .addStringOption((opt) =>
+            opt
+              .setName("target")
+              .setDescription(t("en", "command.config.branding.reset.options.target.description"))
+              .setDescriptionLocalizations({
+                ja: t("ja", "command.config.branding.reset.options.target.description"),
+              })
+              .setRequired(true)
+              .addChoices(
+                {
+                  name: t("en", "command.config.branding.reset.options.target.choices.avatar"),
+                  value: "avatar",
+                  name_localizations: {
+                    ja: t("ja", "command.config.branding.reset.options.target.choices.avatar"),
+                  },
+                },
+                {
+                  name: t("en", "command.config.branding.reset.options.target.choices.banner"),
+                  value: "banner",
+                  name_localizations: {
+                    ja: t("ja", "command.config.branding.reset.options.target.choices.banner"),
+                  },
+                },
+                {
+                  name: t("en", "command.config.branding.reset.options.target.choices.both"),
+                  value: "both",
+                  name_localizations: {
+                    ja: t("ja", "command.config.branding.reset.options.target.choices.both"),
+                  },
+                },
+              ),
+          ),
+      ),
+  )
+
+  .addSubcommandGroup((group) =>
+    group
       .setName("logchannel")
       .setDescription(t("en", "command.config.logchannel.description"))
       .setDescriptionLocalizations({ ja: t("ja", "command.config.logchannel.description") })
