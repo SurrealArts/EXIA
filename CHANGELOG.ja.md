@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+
 ### 追加
 
 - サーバーごとのブランディング: 新しい `/config branding avatar <file>`、`/config branding banner <file>`、および `/config branding reset <avatar|banner|both>` サブコマンドにより、管理者はグローバルな Bot プロフィールやデータベースには触れず、現在のギルド限定で Bot のアバターとバナーを設定できる（`PATCH /guilds/{id}/members/@me` 経由）。状態は Discord からライブで読み取られる。画像は PNG/JPG/GIF の 8 MB 以下であること（`image/webp`/`image/avif` は拒否）。変更はギルドごとに 5 分に 1 回までとし、失敗した変更でクールダウンは消費されない。`reset both` はアバターとバナーを 1 回のリクエストでクリアする
@@ -152,7 +154,8 @@
 - Docker イメージビルドとテストステップを含む CI/CD パイプライン
 - 自動依存関係更新のための Dependabot 設定
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2
 [1.3.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.1
 [1.3.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.0

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-10
+
 ### Added
 
 - Per-server branding: new `/config branding avatar <file>`, `/config branding banner <file>`, and `/config branding reset <avatar|banner|both>` subcommands let admins set the bot's avatar and banner for the current guild only (via `PATCH /guilds/{id}/members/@me`), without touching the global bot profile or the database — state is read live from Discord. Images must be PNG/JPG/GIF of at most 8 MB (`image/webp`/`image/avif` are rejected); changes are limited to one per guild per 5 minutes, and a failed change does not consume the cooldown. `reset both` clears avatar and banner in a single request
@@ -152,7 +154,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD pipeline with Docker image build and test step
 - Dependabot configuration for automated dependency updates
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2
 [1.3.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.1
 [1.3.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.0

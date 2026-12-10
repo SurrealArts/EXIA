@@ -1,4 +1,4 @@
-![version](https://img.shields.io/badge/version-1.3.2-blue)
+![version](https://img.shields.io/badge/version-1.4.0-blue)
 
 > **🌐 Language:** [English](README.md) · [日本語](README.ja.md)  
 > **📄 Documentation:** [English](DOCUMENTATION.md) · [日本語](DOCUMENTATION.ja.md)  
