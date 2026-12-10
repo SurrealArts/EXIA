@@ -2,13 +2,18 @@ overrides:
   undici: ^6.28.0
   vite: ^8.2.4
   source-map-js: ^1.2.4
+  cross-spawn: ^7.1.1
+  minimatch: ^11.0.10
 
 allowBuilds:
   better-sqlite3: true
 
-# Dev-only test toolchain — exempt from the 24h minimumReleaseAge gate
+# Dev-only test toolchain and patched transitive advisories — exempt from
+# the minimumReleaseAge gate so the fixed versions actually install
 minimumReleaseAgeExclude:
   - vitest
   - "@vitest/*"
   - vite
   - source-map-js
+  - cross-spawn
+  - minimatch
