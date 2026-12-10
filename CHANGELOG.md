@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Per-server branding: new `/config branding avatar <file>`, `/config branding banner <file>`, and `/config branding reset <avatar|banner|both>` subcommands let admins set the bot's avatar and banner for the current guild only (via `PATCH /guilds/{id}/members/@me`), without touching the global bot profile or the database — state is read live from Discord. Images must be PNG/JPG/GIF of at most 8 MB (`image/webp`/`image/avif` are rejected); changes are limited to one per guild per 5 minutes, and a failed change does not consume the cooldown. `reset both` clears avatar and banner in a single request
+- Customizable honeypot sanctions: new `/config honeypot action <timeout|kick|ban>` and `/config honeypot duration <minutes>` subcommands. The configured action replaces the previous always-ban behaviour (a missing or invalid configuration still defaults to ban); the timeout duration is configurable from 1 to 40320 minutes (default 600 seconds, clamped to Discord's maximum). Both settings persist in the new `GuildConfiguration.honeypot_action` / `honeypot_timeout_seconds` columns (auto-migrated on startup)
+- `/config view` now displays the configured honeypot action and the bot's per-server avatar/banner state (`Set` / `Not set`); `/debug` shows the truncated (8-character) branding hashes or `Not set`
+- New tests for branding validation/cooldown/error mapping, honeypot action/timeout resolution, and command route completeness (total test count: 170, up from 139)
+
+### Changed
+
+- Core logic overhaul: the monolithic `interactionCreate` dispatcher was split into dedicated handler modules under `src/handlers/` (config channels/modules/regex/thresholds/whitelist/view, actions, profiles, raid, debug, help, autocomplete) behind a shared route table, command registration moved to `src/commands/index.js`, and replies/`/config view` snapshots factored into `src/utils/reply.js` / `src/utils/configSnapshot.js`. Behaviour is unchanged — this is a pure refactor
+- Docker image is now only built and published on verified release tags: a `vX.Y.Z` tag must match `package.json`'s `version` and point at the matching version-bump commit, and tag builds now also publish `X.Y.Z` and `X.Y` image tags alongside `latest`. Pushes to `master` and PRs run lint/tests only; deployments should pull `ghcr.io/surrealarts/exia:latest` when redeploying
+- Documentation (EN and JA) updated for server branding, honeypot actions, the handler module layout, and the tag-only CI release flow
+
+### Security
+
+- Runtime and CI test job rebuilt on Node 26, fixing CVE-2026-111497
+- Lockfile refreshed to patch Dependabot advisories in transitive development dependencies (`vite` / `source-map-js`); the patched versions are pinned via overrides in `pnpm-workspace.yaml`
+
 ## [1.3.2] - 2026-08-19
 
 ### Added

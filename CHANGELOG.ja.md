@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+### 追加
+
+- サーバーごとのブランディング: 新しい `/config branding avatar <file>`、`/config branding banner <file>`、および `/config branding reset <avatar|banner|both>` サブコマンドにより、管理者はグローバルな Bot プロフィールやデータベースには触れず、現在のギルド限定で Bot のアバターとバナーを設定できる（`PATCH /guilds/{id}/members/@me` 経由）。状態は Discord からライブで読み取られる。画像は PNG/JPG/GIF の 8 MB 以下であること（`image/webp`/`image/avif` は拒否）。変更はギルドごとに 5 分に 1 回までとし、失敗した変更でクールダウンは消費されない。`reset both` はアバターとバナーを 1 回のリクエストでクリアする
+- カスタマイズ可能なハニーポット制裁: 新しい `/config honeypot action <timeout|kick|ban>` と `/config honeypot duration <minutes>` サブコマンド。設定されたアクションが従来の常時 ban の動作に取って代わる（設定が存在しない場合や無効な場合は引き続き ban が既定）。タイムアウト時間は 1〜40320 分で設定可能（既定 600 秒、Discord の上限にクランプされる）。どちらの設定も新しい `GuildConfiguration.honeypot_action` / `honeypot_timeout_seconds` カラムに永続化され、起動時に自動マイグレーションされる
+- `/config view` に設定中のハニーポットアクションと Bot のサーバー別アバター/バナーの状態（`Set` / `Not set`）を表示し、`/debug` には切り捨てられた（8 文字）ブランディングハッシュまたは `Not set` を表示
+- ブランディングの検証/クールダウン/エラー対応、ハニーポットアクション/タイムアウト解決、コマンドルートの完全性に対する新しいテスト（合計テスト数: 170、139 から増加）
+
+### 変更
+
+- コアロジックのオーバーホール: モノリシックな `interactionCreate` ディスパッチャを `src/handlers/` 配下の専用ハンドラモジュール（config の channels/modules/regex/thresholds/whitelist/view、actions、profiles、raid、debug、help、autocomplete）に分割し、共有ルートテーブルを介する形に変更。コマンド登録は `src/commands/index.js` に移動し、返信と `/config view` スナップショットは `src/utils/reply.js` / `src/utils/configSnapshot.js` に抽出。動作は変更なし（純粋なリファクタリング）
+- Docker イメージは検証済みリリースタグでのみビルドおよび公開されるように変更: `vX.Y.Z` タグは `package.json` の `version` と一致し、対応するバージョンバンプコミットを指している必要があり、タグビルドでは `latest` に加えて `X.Y.Z` および `X.Y` イメージタグも公開される。`master` へのプッシュと PR では lint/テストのみ実行される。デプロイメントでは再デプロイ時に `ghcr.io/surrealarts/exia:latest` を pull すること
+- ドキュメント（英語・日本語）をサーバーブランディング、ハニーポットアクション、ハンドラモジュール構成、およびタグのみの CI リリースフローに合わせて更新
+
+### セキュリティ
+
+- ランタイムと CI テストジョブを Node 26 で再ビルドし、CVE-2026-111497 を修正
+- 開発用依存関係（推移的依存）の Dependabot 勧告を修正するためロックファイルを更新（`vite` / `source-map-js`）。修正済みバージョンは `pnpm-workspace.yaml` のオーバーライドで固定
+
 ## [1.3.2] - 2026-08-19
 
 ### 追加
