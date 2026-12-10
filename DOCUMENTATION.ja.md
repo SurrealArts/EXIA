@@ -87,6 +87,7 @@ EXIA/
 │   │   ├── actions.js                # /actions ハンドラー (appeal、rejoin、ban、refresh)
 │   │   ├── autocomplete.js           # プロフィール + 正規表現識別子のオートコンプリート
 │   │   ├── config/
+│   │   │   ├── branding.js           # branding avatar / banner / reset
 │   │   │   ├── channels.js           # honeypot set / logchannel set
 │   │   │   ├── index.js              # /config ディスパッチャー (group:subcommand → ハンドラー)
 │   │   │   ├── modules.js            # modules toggle / weight / critical
@@ -511,6 +512,9 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 | `mention-whitelist user` | ユーザーをメンションホワイトリストに追加/削除 (そのユーザーは任意のロールをメンション可能)  |
 | `mention-whitelist role` | ロールをメンションホワイトリストに追加/削除 (誰でもそのロールをメンション可能)              |
 | `mention-whitelist list` | ホワイトリスト登録されたユーザーとロールを一覧表示                                          |
+| `branding avatar`        | 添付ファイルからボットのサーバー別アバターを設定（PNG/JPG/GIF、8 MB 以下）                  |
+| `branding banner`        | 添付ファイルからボットのサーバー別バナーを設定（PNG/JPG/GIF、8 MB 以下）                    |
+| `branding reset`         | サーバー別画像のいずれかまたは両方をクリアし、グローバルな画像にフォールバック              |
 | `view`                   | 完全埋め込み: 一般設定、モジュール状態、しきい値、正規表現、プレッシャー → アクションマップ |
 
 `/config view` の埋め込み:
@@ -525,6 +529,9 @@ Discord API 呼び出しを try/catch でラップ — 失敗時は null を返�
 - 正規表現ルール一覧 (パターンは 50 文字に切り捨て)
 - 各段階の範囲を示すプレッシャー → アクションマップ
 - メンションホワイトリストフィールド: ホワイトリスト登録されたユーザーとロールを一覧表示
+- サーバー別アバター／バナーの行は `Set` または `Not set` を表示し、ギルドメンバーオブジェクトからライブで読み取る
+
+ブランディングの変更は `PATCH /guilds/{id}/members/@me`（`guild.members.editMe`）を呼び出し、ギルドごとに 5 分に 1 回の変更にレート制限されます。ローカルには何も保存されません: 現在のアバターとバナーはキャッシュされたギルドメンバーから読み取られ、リセットでは `null` を送信して Discord がボットのグローバル画像にフォールバックするようにします。`image/webp` と `image/avif` は拒否され、PNG、JPG、GIF のみが受け付けられます。Discord からの 429 は、`retry_after` を分単位で示して報告されます。
 
 #### アクションコマンド (`handleActionsCommand`)
 
@@ -844,7 +851,7 @@ const mentionState = new Map();
 
 スラッシュコマンドビルダー: `/config` (Administrator 権限が必要)。
 
-**サブコマンドグループ:** `modules`、`thresholds`、`regex`、`honeypot`、`logchannel`、`mention-whitelist`
+**サブコマンドグループ:** `modules`、`thresholds`、`regex`、`honeypot`、`logchannel`、`mention-whitelist`、`branding`
 **直接サブコマンド:** `view`
 
 コマンド構造:
@@ -865,13 +872,17 @@ const mentionState = new Map();
 /config mention-whitelist user <add|remove> <user>
 /config mention-whitelist role <add|remove> <role>
 /config mention-whitelist list
+/config branding avatar <file>
+/config branding banner <file>
+/config branding reset <avatar|banner|both>
 /config view
 ```
 
 モジュール選択肢: `user_profile`、`velocity`、`honeypot`、`regex`、`mention_guard`
 段階選択肢: 1 (warn)、2 (mute)、3 (kick)、4 (ban)
 ハニーポットアクション選択肢: `timeout`、`kick`、`ban`（デフォルトは `ban`）
-ハニーポット期間: 1〜40320 分（秒単位で保存、`timeout` アクションでのみ使用）
+ハニーポット期間: 1〜40320 分（秒単位で保存、`timeout` アクションでのみ使用）  
+ブランディングリセット選択肢: avatar、banner、both
 
 ### 6.2 アピール (`src/commands/appeals.js`)
 
@@ -918,7 +929,7 @@ const mentionState = new Map();
 
 スラッシュコマンドビルダー: `/debug` (Administrator 権限が必要)。
 
-モジュール、しきい値、正規表現ルール、アクティブなプレッシャースコア、レイド状態、テレメトリキュー長、稼働時間、メンバー数を示す完全なシステム状態埋め込みを返す。
+モジュール、しきい値、正規表現ルール、アクティブなプレッシャースコア、レイド状態、テレメトリキュー長、稼働時間、メンバー数、およびボットのサーバー別プロフィール（アバターとバナーのハッシュを 8 文字に切り捨てたもの、または `Not set`）を示す完全なシステム状態埋め込みを返す。
 
 ### 6.6 ヘルプ (`src/commands/help.js`)
 

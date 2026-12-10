@@ -87,6 +87,7 @@ EXIA/
 │   │   ├── actions.js                # /actions handler (appeal, rejoin, ban, refresh)
 │   │   ├── autocomplete.js           # Autocomplete for profiles + regex identifiers
 │   │   ├── config/
+│   │   │   ├── branding.js           # branding avatar / banner / reset
 │   │   │   ├── channels.js           # honeypot set / logchannel set
 │   │   │   ├── index.js              # /config dispatcher (group:subcommand → handler)
 │   │   │   ├── modules.js            # modules toggle / weight / critical
@@ -511,6 +512,9 @@ Dispatches through `configRoutes` in `src/handlers/config/index.js`; each subcom
 | `mention-whitelist user` | Adds/removes a user to the mention whitelist (that user may ping any role)        |
 | `mention-whitelist role` | Adds/removes a role to the mention whitelist (anyone may ping that role)          |
 | `mention-whitelist list` | Lists whitelisted users and roles                                                 |
+| `branding avatar`        | Sets the bot's per-server avatar from an attachment (PNG/JPG/GIF, ≤ 8 MB)         |
+| `branding banner`        | Sets the bot's per-server banner from an attachment (PNG/JPG/GIF, ≤ 8 MB)         |
+| `branding reset`         | Clears one or both per-server images, falling back to the global ones             |
 | `view`                   | Full embed: general config, module status, thresholds, regex, pressure→action map |
 
 The `/config view` embed:
@@ -525,6 +529,13 @@ The `/config view` embed:
 - Regex rules list (pattern truncated to 50 chars)
 - Pressure → Action Map showing each tier's range
 - Mention whitelist field: lists whitelisted users and roles
+- Server avatar/banner lines show `Set` or `Not set`, read live from the guild member object
+
+Branding changes call `PATCH /guilds/{id}/members/@me` (`guild.members.editMe`) and are
+rate-limited to one change per guild every 5 minutes. Nothing is stored locally: the current
+avatar and banner are read from the cached guild member, and a reset sends `null` so Discord
+falls back to the bot's global image. `image/webp` and `image/avif` are rejected; only PNG,
+JPG and GIF are accepted. A 429 from Discord is reported with its `retry_after` in minutes.
 
 #### Actions Command (`handleActionsCommand`)
 
@@ -844,7 +855,7 @@ The multiplier is **independent** of the user_profile multiplier — profile_mul
 
 Slash command builder: `/config` (Administrator permission required).
 
-**Subcommand groups:** `modules`, `thresholds`, `regex`, `honeypot`, `logchannel`, `mention-whitelist`
+**Subcommand groups:** `modules`, `thresholds`, `regex`, `honeypot`, `logchannel`, `mention-whitelist`, `branding`
 **Direct subcommand:** `view`
 
 Command structure:
@@ -865,13 +876,17 @@ Command structure:
 /config mention-whitelist user <add|remove> <user>
 /config mention-whitelist role <add|remove> <role>
 /config mention-whitelist list
+/config branding avatar <file>
+/config branding banner <file>
+/config branding reset <avatar|banner|both>
 /config view
 ```
 
 Module choices: `user_profile`, `velocity`, `honeypot`, `regex`, `mention_guard`  
 Tier choices: 1 (warn), 2 (mute), 3 (kick), 4 (ban)  
 Honeypot action choices: `timeout`, `kick`, `ban` (default `ban`)  
-Honeypot duration: 1–40320 minutes (stored in seconds; only used by the `timeout` action)
+Honeypot duration: 1–40320 minutes (stored in seconds; only used by the `timeout` action)  
+Branding reset choices: avatar, banner, both
 
 ### 6.2 Appeals (`src/commands/appeals.js`)
 
@@ -918,7 +933,7 @@ Stage choices with descriptions:
 
 Slash command builder: `/debug` (Administrator permission required).
 
-Returns a full system state embed showing modules, thresholds, regex rules, active pressure scores, raid state, telemetry queue length, uptime, and member count.
+Returns a full system state embed showing modules, thresholds, regex rules, active pressure scores, raid state, telemetry queue length, uptime, and member count, and the bot's per-server profile (avatar and banner hashes, truncated to 8 characters, or `Not set`).
 
 ### 6.6 Help (`src/commands/help.js`)
 
