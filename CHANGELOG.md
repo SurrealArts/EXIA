@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-10
+
+### Security
+
+- Override transitive development dependencies to patched versions, fixing 4 Dependabot advisories reached via `eslint` (none affect the production runtime): `cross-spawn` to `^7.1.1` (installed: 7.1.2), fixing GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh (high), and GHSA-w3gc-668g-rf8f (high); `minimatch` to `^11.0.10` (installed: 11.0.12), fixing GHSA-3924-r96c-gp9w (low). Both overrides are exempted from the `minimumReleaseAge` gate in `pnpm-workspace.yaml` so the patched versions actually install
+
 ## [1.4.0] - 2026-12-10
 
 ### Added
@@ -154,7 +160,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD pipeline with Docker image build and test step
 - Dependabot configuration for automated dependency updates
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2
 [1.3.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.1

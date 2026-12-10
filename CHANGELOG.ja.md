@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-10
+
+### セキュリティ
+
+- 推移的開発依存関係を修正済みバージョンにオーバーライドし、`eslint` 経由で到達する 4 件の Dependabot 勧告を修正（いずれも本番ランタイムには影響なし）: `cross-spawn` を `^7.1.1` に（インストール済み: 7.1.2）、GHSA-ghv9-86vm-4v8m（critical）、GHSA-m6qr-m48x-3xhh（high）、GHSA-w3gc-668g-rf8f（high）を修正。`minimatch` を `^11.0.10` に（インストール済み: 11.0.12）、GHSA-3924-r96c-gp9w（low）を修正。どちらのオーバーライドも `pnpm-workspace.yaml` で `minimumReleaseAge` ゲートから除外し、修正済みバージョンが確実にインストールされるようにした
+
 ## [1.4.0] - 2026-12-10
 
 ### 追加
@@ -154,7 +160,8 @@
 - Docker イメージビルドとテストステップを含む CI/CD パイプライン
 - 自動依存関係更新のための Dependabot 設定
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2
 [1.3.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.1
