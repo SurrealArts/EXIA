@@ -1,6 +1,6 @@
 # EXIA — 完整專案文件
 
-**版本:** 1.4.1  
+**版本:** 1.4.2  
 **技術堆疊:** Node.js 26 + Discord.js v14 + better-sqlite3 (SQLite, WAL 模式)  
 **套件管理工具:** pnpm 11.22 (僅 ESM)  
 **進入點:** `src/index.js`

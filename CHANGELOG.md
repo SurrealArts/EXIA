@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-10
+
+### Added
+
+- Traditional Chinese (`zh-TW`) and Simplified Chinese (`zh-CN`) language support: new `zh-tw.json` / `zh-cn.json` locale files (281 keys, full parity with English and Japanese), selectable from `/language` like the existing languages and resolved automatically for matching Discord clients. `README`, `DOCUMENTATION`, and `CHANGELOG` now also ship in both Chinese variants, cross-linked from every language's switcher, the documentation trees, and the `/help` docs links
+- Drop-in locales: slash-command localizations are generated from the loaded locale files by the new `localizations(key, vars?)` helper in `src/core/locale.js`, and interaction locales resolve to locale files case-insensitively (`zh-TW` → `zh-tw`, `ja-JP` → `ja`) with the guild language as fallback. Adding another Discord-supported locale now only needs a JSON file in `src/locales/`; the loader warns about missing keys, keys not in `en.json`, empty values, and unsupported file names. `/language` choices are built from the locale files (English first, the rest sorted by code) and capped at Discord's 25-choice limit with dropped locales logged as an error
+
+### Changed
+
+- Language names in `/language` and the confirmation reply now come from `Intl.DisplayNames` instead of hand-written strings; the `command.language.options.language.choices.*` keys were removed, and unavailable languages get the new `reply.language.invalid` reply. The `/help` and `/debug` embed titles use plain `EXIA` in every locale. Locale tests now run against temp-dir copies so parallel test files never see a half-written locale file
+
 ## [1.4.1] - 2026-12-10
 
 ### Security
@@ -160,7 +171,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI/CD pipeline with Docker image build and test step
 - Dependabot configuration for automated dependency updates
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2

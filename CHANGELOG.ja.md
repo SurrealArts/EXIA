@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-10
+
+### 追加
+
+- 繁体字中国語（台湾）と簡体字中国語（中国）の言語サポート: 新しい `zh-tw.json` / `zh-cn.json` ロケールファイル（281 キー、英語・日本語と完全一致）、`/language` から既存の言語と同様に選択でき、対応する Discord クライアントに対して自動解決される。`README`、`DOCUMENTATION`、`CHANGELOG` も両方の中国語バリアントで提供され、各言語の切り替え行、ドキュメントツリー、`/help` のドキュメントリンクから相互リンクされる
+- ロケールのドロップイン対応: スラッシュコマンドのローカライゼーションは `src/core/locale.js` の新しい `localizations(key, vars?)` ヘルパーにより読み込み済みロケールファイルから生成され、インタラクションのロケールは大文字小文字を区別せずロケールファイルへ解決される（`zh-TW` → `zh-tw`、`ja-JP` → `ja`、フォールバックはギルド言語）。Discord がサポートするロケールの追加は `src/locales/` に JSON ファイルを置くだけで済むようになり、ローダーは不足キー、`en.json` にないキー、空の値、非対応ファイル名を警告する。`/language` の選択肢はロケールファイルから構築され（英語が先頭、残りはコード順）、Discord の 25 選択肢上限でキャップされ、破棄されたロケールはエラーとしてログ出力される
+
+### 変更
+
+- `/language` と確認応答の言語名は手書き文字列ではなく `Intl.DisplayNames` から取得されるようになった。`command.language.options.language.choices.*` キーは削除され、利用できない言語には新しい `reply.language.invalid` 応答が使われる。`/help` と `/debug` の埋め込みタイトルはすべてのロケールでプレーンな `EXIA` を使用する。ロケールテストは一時ディレクトリのコピーに対して実行されるため、並行するテストファイルが書きかけのロケールファイルを見ることはない
+
 ## [1.4.1] - 2026-12-10
 
 ### セキュリティ
@@ -160,7 +171,8 @@
 - Docker イメージビルドとテストステップを含む CI/CD パイプライン
 - 自動依存関係更新のための Dependabot 設定
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2

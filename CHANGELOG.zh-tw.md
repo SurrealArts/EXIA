@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-10
+
+### 新增
+
+- 繁體中文（台灣）與簡體中文（中國）語言支援：新增 `zh-tw.json` / `zh-cn.json` 語系檔案（281 個鍵，與英文、日文完整對齊），可如現有語言般在 `/language` 中選用，並會自動對應到使用相同語系的 Discord 用戶端。`README`、`DOCUMENTATION` 與 `CHANGELOG` 現在也提供兩種中文版本，並在各語言的切換列、文件目錄樹與 `/help` 的文件連結中互相連結
+- 可直接放入的語系：斜線指令的本地化改由 `src/core/locale.js` 新增的 `localizations(key, vars?)` 輔助函式從已載入的語系檔案產生，互動語系則以不區分大小寫的方式對應到語系檔案（`zh-TW` → `zh-tw`、`ja-JP` → `ja`），並以伺服器語言作為備援。新增另一個 Discord 支援的語系現在只需在 `src/locales/` 放入 JSON 檔案；載入器會警告缺失的鍵、不在 `en.json` 中的鍵、空值與不支援的檔案名稱。`/language` 的選項改由語系檔案建立（英文置於最前，其餘依代碼排序），並受 Discord 的 25 個選項上限限制，被捨棄的語系會以錯誤記錄在日誌中
+
+### 變更
+
+- `/language` 與確認回覆中的語言名稱現在改自 `Intl.DisplayNames` 產生，不再使用手寫字串；`command.language.options.language.choices.*` 鍵已移除，無法使用的語言則改用新的 `reply.language.invalid` 回覆。`/help` 與 `/debug` 嵌入標題在所有語系中均使用 plain `EXIA`。語系測試現在改在暫存目錄的副本上執行，並行測試檔案不會再讀到寫入一半的語系檔案
+
 ## [1.4.1] - 2026-12-10
 
 ### 安全性
@@ -160,7 +171,8 @@
 - 包含 Docker 映像建置與測試步驟的 CI/CD 管線
 - 用於自動相依性更新的 Dependabot 設定
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2

@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-10
+
+### 新增
+
+- 繁体中文（台湾）与简体中文（中国）语言支持：新增 `zh-tw.json` / `zh-cn.json` 语言环境文件（281 个键，与英文、日文完全一致），可像现有语言一样在 `/language` 中选择，并会自动匹配使用相应语言环境的 Discord 客户端。`README`、`DOCUMENTATION` 和 `CHANGELOG` 现在也提供两种中文版本，并在各语言的切换栏、文档目录树和 `/help` 的文档链接中相互链接
+- 可直接放入的语言环境：斜杠命令的本地化改由 `src/core/locale.js` 新增的 `localizations(key, vars?)` 辅助函数从已加载的语言环境文件生成，交互语言环境则不区分大小写地解析到语言环境文件（`zh-TW` → `zh-tw`、`ja-JP` → `ja`），并以服务器语言作为回退。新增另一个 Discord 支持的语言环境现在只需在 `src/locales/` 放入 JSON 文件即可；加载器会警告缺失的键、不在 `en.json` 中的键、空值和不支持的文件名。`/language` 的选项改由语言环境文件构建（英文置于最前，其余按代码排序），并受 Discord 的 25 个选项上限限制，被丢弃的语言环境会以错误记录在日志中
+
+### 变更
+
+- `/language` 和确认回复中的语言名称现在改由 `Intl.DisplayNames` 生成，不再使用手写字符串；`command.language.options.language.choices.*` 键已移除，不可用的语言改用新的 `reply.language.invalid` 回复。`/help` 和 `/debug` 嵌入标题在所有语言环境中均使用纯文本 `EXIA`。语言环境测试现在改在临时目录的副本上运行，并行测试文件不会再读到写入一半的语言环境文件
+
 ## [1.4.1] - 2026-12-10
 
 ### 安全性
@@ -160,7 +171,8 @@
 - 包含 Docker 镜像构建和测试步骤的 CI/CD 管道
 - 用于自动依赖更新的 Dependabot 配置
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
 [1.3.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.3.2
