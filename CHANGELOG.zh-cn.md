@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-18
+
+### 安全性
+
+- 将 Docker 基础镜像（`Dockerfile`）从 `node:26-slim` 固定为 `node:26.15.1-slim`，以修补 CVE-2026-143945（影响 Node.js `26.0.0–26.15.0` 的 V8 `JSON.parse()` UAF 漏洞）
+
 ## [1.4.2] - 2026-12-10
 
 ### 新增
@@ -171,7 +177,8 @@
 - 包含 Docker 镜像构建和测试步骤的 CI/CD 管道
 - 用于自动依赖更新的 Dependabot 配置
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.3
 [1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0

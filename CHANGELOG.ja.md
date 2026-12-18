@@ -7,6 +7,12 @@
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-18
+
+### セキュリティ
+
+- Docker ベースイメージ（`Dockerfile`）を `node:26-slim` から `node:26.15.1-slim` に固定し、CVE-2026-143945（Node.js `26.0.0–26.15.0` に影響する V8 `JSON.parse()` の UAF 脆弱性）を修正
+
 ## [1.4.2] - 2026-12-10
 
 ### 追加
@@ -171,7 +177,8 @@
 - Docker イメージビルドとテストステップを含む CI/CD パイプライン
 - 自動依存関係更新のための Dependabot 設定
 
-[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/SurrealArts/EXIA/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.3
 [1.4.2]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.2
 [1.4.1]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.1
 [1.4.0]: https://github.com/SurrealArts/EXIA/releases/tag/v1.4.0
